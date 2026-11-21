@@ -1,0 +1,18 @@
+# Python 3.10 à 3.13
+
+# Données
+numpy==2.2.6
+pandas==2.2.3
+openpyxl==3.1.5
+
+# Statistiques, séries temporelles, apprentissage
+scipy==1.15.3
+statsmodels==0.14.4
+scikit-learn==1.6.1
+
+# Figures
+matplotlib==3.10.3
+seaborn==0.13.2
+
+# Notebooks
+jupyter==1.1.1

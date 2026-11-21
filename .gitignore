@@ -1,0 +1,23 @@
+# Environnement Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Données horaires Kaggle : non utilisées et trop volumineuses (tâche A2)
+data/raw/city_hour.csv
+data/raw/station_hour.csv
+data/raw/*.zip
+
+# Power BI (PBIP) : réglages locaux et cache
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
