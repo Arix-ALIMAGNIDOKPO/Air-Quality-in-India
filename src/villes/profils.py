@@ -7,7 +7,7 @@ sur une année donnée. Seules les villes assez bien mesurées sont gardées.
 
 import pandas as pd
 
-POLLUANTS = ["PM2.5", "NO2", "CO","SO2","03"]
+POLLUANTS = ["PM2.5", "NO2", "CO","SO2","O3"]
 
 
 def charger_mesures(chemin):
