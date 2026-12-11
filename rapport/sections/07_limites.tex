@@ -1,0 +1,104 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[french]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=bleu,urlcolor=bleu]{hyperref}
+
+\definecolor{bleu}{HTML}{1F3864}
+\captionsetup{font=small,labelfont=bf,labelsep=colon}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\thetable}{7.\arabic{table}}
+\setcounter{section}{6}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}
+
+\newcommand{\ugm}{\,µg/m\textsuperscript{3}}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries\color{bleu} Suivi et prévision de la qualité de l'air\\[2pt] dans les grandes villes indiennes}\\[8pt]
+  {\large Section 7}\\[4pt]
+  {\color{bleu}\rule{\linewidth}{0.8pt}}
+\end{center}
+
+\section{Limites}
+
+Les résultats des sections précédentes dépendent de la façon dont les données ont été produites et des choix de méthode. Cette section rassemble les principales limites, pour savoir jusqu'où les conclusions peuvent aller.
+
+\subsection{Les stations de mesure}
+
+La valeur d'une ville est la moyenne de ses stations de mesure : la corrélation entre les deux est de 0,997 (voir le prétraitement). Un changement dans le réseau de stations se répercute donc directement sur la série de la ville, sans que l'air ait changé.
+
+\begin{itemize}
+  \item \textbf{Delhi} passe de 10 stations en 2015 à 37 en 2018. Les nouvelles stations sont en moyenne dans des zones un peu moins polluées : la série officielle est environ 5\,\% plus basse que celle des stations historiques, et 11\,\% en 2018. Les deux séries évoluent dans le même sens, mais le décalage plus fort de 2018 amplifie un peu la baisse mesurée à Delhi (section 4) : une partie de cette baisse vient du réseau, pas de l'air.
+  \item \textbf{15 des 26 villes} reposent sur une seule station. Leur série décrit un quartier plus que la ville : un pic local, comme un incendie ou un chantier près de la station, y prend autant de poids qu'un épisode qui touche toute la ville.
+  \item \textbf{Les pannes} sont fréquentes avant 2018 : entre 30 et 40\,\% de valeurs manquantes, tous polluants confondus, et de longs arrêts : à Patna, le PM2.5 n'est pas mesuré du 14 avril au 25 septembre 2017, soit 165 jours. Une méthode de détection ne peut rien dire des jours non mesurés.
+\end{itemize}
+
+\subsection{Les valeurs suspectes}
+
+Le prétraitement a exclu les jours où le PM2.5 dépasse le PM10, ce qui est physiquement impossible. Comme on ne sait pas laquelle des deux mesures est fausse, les deux sont retirées. Cette règle a pu retirer de vrais pics. Dans les cinq villes de la section 6, elle exclut 68 jours de PM2.5, dont 9 parmi les 5\,\% de valeurs les plus fortes de leur ville (tableau~\ref{tab:exclus}).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Ville & Jours de PM2.5 exclus & dont parmi les 5\,\% les plus forts \\
+\midrule
+Delhi    & 16 & 5 \\
+Chennai  & 41 & 2 \\
+Gurugram & 9  & 2 \\
+Lucknow  & 0  & 0 \\
+Patna    & 2  & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Jours de PM2.5 exclus par la règle « PM2.5 supérieur au PM10 ».}
+\label{tab:exclus}
+\end{table}
+
+Deux de ces jours tombent justement sur des événements festifs : le 20 octobre 2017 à Delhi, lendemain de Diwali, et le 1\textsuperscript{er} janvier 2018 à Gurugram, nuit du Nouvel An. À Delhi, le PM2.5 (426\ugm) dépasse de peu le PM10 (387\ugm) : la fumée des feux d'artifice est surtout faite de particules fines, et un petit écart entre les deux capteurs suffit. À Gurugram, le PM10 (17\ugm, contre 329\ugm de PM2.5) est manifestement faux, et le PM2.5 était sans doute juste : la règle retire alors une bonne mesure à cause d'une mauvaise. Dans les deux cas, on perd une anomalie réelle : la détection de Diwali 2017 à Delhi s'appuie sur des jours moins pollués que le pic.
+
+À l'inverse, certaines erreurs de capteur restent dans les données. Une alerte isolée, sans événement connu, peut être un vrai épisode local ou une erreur de mesure : sans autre source, on ne peut pas les distinguer. Enfin, les valeurs imputées au prétraitement ont été retirées des séries temporelles et de la détection, pour ne travailler que sur des mesures.
+
+\subsection{L'absence de données météorologiques}
+
+Le PM2.5 dépend autant de la météo que des émissions. En hiver, un air froid et stable piège les polluants près du sol ; pendant la mousson, la pluie les lave ; le vent les disperse ou apporte la fumée des brûlis. Sans données météorologiques, plusieurs questions restent ouvertes :
+\begin{itemize}
+  \item la saison annuelle de la section 4 mélange l'effet de la météo et celui des émissions (chauffage, brûlis) ;
+  \item une alerte peut venir d'un jour sans vent plutôt que d'une hausse des émissions ;
+  \item la baisse de 2020 vient du confinement, mais aussi d'un printemps plus ou moins pluvieux, qu'on ne peut pas séparer.
+\end{itemize}
+Une détection corrigée de la météo (vitesse du vent, pluie, hauteur de la couche de mélange) comparerait chaque jour à ce que la météo laissait prévoir, et ses alertes seraient plus faciles à attribuer à une source.
+
+\subsection{Une année 2020 atypique}
+
+Les données s'arrêtent le 1\textsuperscript{er} juillet 2020, après trois mois de confinement. Cette fin de série pèse sur plusieurs résultats :
+\begin{itemize}
+  \item le test de tendance devient significatif au seuil de 5\,\% seulement quand on ajoute 2020 : la baisse de long terme est alors tirée par le confinement ;
+  \item le test de Zivot-Andrews place une rupture de niveau début 2020 dans les deux villes, que les modèles ARIMA et Holt-Winters ne prennent pas en compte ;
+  \item la décomposition MSTL, calculée avec des fenêtres centrées, est moins fiable en fin de série, là où commence la prévision ;
+  \item la détection, qui ne cherche que les hausses, ne voit pas le confinement.
+\end{itemize}
+Pour la prévision, il serait prudent d'apprendre les modèles sur 2015-2019 et de traiter 2020 à part.
+
+\subsection{Peu d'événements pour évaluer la détection}
+
+L'évaluation de la section 6 repose sur 22 Diwali, neuf saisons de brûlis (cinq à Delhi, quatre à Gurugram) et un confinement. C'est peu :
+\begin{itemize}
+  \item entre les meilleurs réglages, les écarts ne valent qu'un ou deux Diwali ;
+  \item le réglage retenu est choisi sur les mêmes Diwali qui servent à l'évaluer, ce qui rend son score un peu optimiste ; il n'y a pas assez d'événements pour en garder une partie de côté ;
+  \item la liste d'événements est courte, et les dates des brûlis sont fixes (15 octobre au 30 novembre) au lieu de suivre les feux observés chaque année par satellite. Le taux d'alertes hors événement surestime donc les fausses alertes.
+\end{itemize}
+Une liste plus riche, avec les autres fêtes (Nouvel An, Bhogi, Holi), les tempêtes de poussière et les feux détectés par satellite, permettrait une évaluation plus fiable.
+
+\subsection{Portée des résultats}
+
+Les séries temporelles portent sur deux villes, la détection sur cinq, et toutes sur cinq années et demie au plus. Les conclusions valent pour ces villes, au climat continental du Nord ou côtier du Sud-Est ; elles ne se transposent pas directement aux villes suivies depuis 2019 ou 2020, dont les séries sont trop courtes pour une décomposition annuelle.
+
+\end{document}

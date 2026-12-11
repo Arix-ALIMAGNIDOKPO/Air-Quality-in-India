@@ -13,14 +13,14 @@ def evaluer(alertes, testables, evenements):
 
     alertes et testables : dictionnaires ville -> série booléenne journalière
     (alerte ce jour-là ; jour où la méthode a pu être calculée).
-    Un Diwali est retrouvé si au moins une alerte tombe dans sa fenêtre ; il n'est
+    Seuls les événements « Diwali » comptent pour le rappel. Un Diwali est retrouvé si au moins une alerte tombe dans sa fenêtre ; il n'est
     compté que si la méthode a pu être calculée au moins un jour de la fenêtre.
     Une alerte est « hors événement » si elle ne tombe ni pendant Diwali, ni
     pendant les brûlis pour les villes concernées.
     """
     villes = list(alertes)
     jours = jours_evenements(evenements, villes)
-    diwali = evenements[evenements["type"] == "fete"]
+    diwali = evenements[evenements["evenement"].str.startswith("Diwali")]
     total = {"Diwali testés": 0, "Diwali retrouvés": 0, "alertes": 0, "hors événement": 0,
              "pendant le confinement": 0, "jours testés": 0}
     for ville in villes:
