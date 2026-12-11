@@ -1,0 +1,13 @@
+evenement,type,date_debut,date_fin,villes,effet_attendu,source
+Diwali 2015,fete,2015-11-10,2015-11-13,toutes,hausse,Lakshmi Puja le 11/11 ; fenêtre de la veille à J+2
+Diwali 2016,fete,2016-10-29,2016-11-01,toutes,hausse,Lakshmi Puja le 30/10 ; fenêtre de la veille à J+2
+Diwali 2017,fete,2017-10-18,2017-10-21,toutes,hausse,Lakshmi Puja le 19/10 ; fenêtre de la veille à J+2
+Diwali 2018,fete,2018-11-06,2018-11-09,toutes,hausse,Lakshmi Puja le 07/11 ; fenêtre de la veille à J+2
+Diwali 2019,fete,2019-10-26,2019-10-29,toutes,hausse,Lakshmi Puja le 27/10 ; fenêtre de la veille à J+2
+Brûlis agricoles 2015,brulis,2015-10-15,2015-11-30,Amritsar;Chandigarh;Delhi;Gurugram,hausse,feux détectés par satellite (NASA FIRMS) ; part des brûlis estimée par SAFAR pour Delhi
+Brûlis agricoles 2016,brulis,2016-10-15,2016-11-30,Amritsar;Chandigarh;Delhi;Gurugram,hausse,feux détectés par satellite (NASA FIRMS) ; part des brûlis estimée par SAFAR pour Delhi
+Brûlis agricoles 2017,brulis,2017-10-15,2017-11-30,Amritsar;Chandigarh;Delhi;Gurugram,hausse,feux détectés par satellite (NASA FIRMS) ; part des brûlis estimée par SAFAR pour Delhi
+Brûlis agricoles 2018,brulis,2018-10-15,2018-11-30,Amritsar;Chandigarh;Delhi;Gurugram,hausse,feux détectés par satellite (NASA FIRMS) ; part des brûlis estimée par SAFAR pour Delhi
+Brûlis agricoles 2019,brulis,2019-10-15,2019-11-30,Amritsar;Chandigarh;Delhi;Gurugram,hausse,feux détectés par satellite (NASA FIRMS) ; part des brûlis estimée par SAFAR pour Delhi
+Confinement 2020 (phases 1-2),confinement,2020-03-25,2020-05-03,toutes,baisse,ordres du gouvernement indien (confinement strict)
+Confinement 2020 (phases 3-4),confinement,2020-05-04,2020-05-31,toutes,baisse,ordres du gouvernement indien (assouplissement par zones)
