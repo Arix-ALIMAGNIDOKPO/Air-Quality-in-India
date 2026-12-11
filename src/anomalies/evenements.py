@@ -10,6 +10,12 @@ def charger_evenements(chemin):
     return pd.read_csv(chemin, parse_dates=["date_debut", "date_fin"])
 
 
+def villes_concernees(valeur, villes):
+    """Villes de la liste `villes` visées par une cellule de la colonne villes (« toutes » ou noms séparés par ;)."""
+    noms = [v.strip() for v in str(valeur).split(";")]
+    return list(villes) if noms == ["toutes"] else [v for v in noms if v in villes]
+
+
 def jours_evenements(evenements, villes):
     """Une ligne par ville et par jour couvert par un événement.
 
@@ -19,7 +25,7 @@ def jours_evenements(evenements, villes):
     """
     lignes = []
     for e in evenements.itertuples():
-        concernees = villes if e.villes == "toutes" else [v for v in e.villes.split(";") if v in villes]
+        concernees = villes_concernees(e.villes, villes)
         duree = (e.date_fin - e.date_debut).days
         for jour in pd.date_range(e.date_debut, e.date_fin):
             lignes += [(v, jour, e.evenement, e.type, e.effet_attendu, duree) for v in concernees]
@@ -33,7 +39,7 @@ if __name__ == "__main__":
         "evenement": ["Fête", "Saison"], "type": ["fete", "brulis"],
         "date_debut": pd.to_datetime(["2019-10-27", "2019-10-15"]),
         "date_fin": pd.to_datetime(["2019-10-28", "2019-10-31"]),
-        "villes": ["toutes", "Delhi;Inconnue"], "effet_attendu": ["hausse", "hausse"],
+        "villes": ["toutes", "Delhi; Inconnue"], "effet_attendu": ["hausse", "hausse"],
     })
     jours = jours_evenements(test, ["Delhi", "Chennai"])
     # Chennai : 2 jours de fête ; Delhi : 17 jours de saison, dont 2 attribués à la fête
