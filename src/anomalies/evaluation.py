@@ -63,7 +63,8 @@ def rappel_hasard(alertes, testables, evenements, duree=4):
         fete = pd.Series(jours.isin(fetes.loc[fetes["ville"] == ville, "date"]), index=jours)
         garde = automne & dans_fenetre(testables[ville]) & ~dans_fenetre(fete)
         gardees.append(dans_fenetre(alertes[ville] & testables[ville])[garde])
-    return round(100 * pd.concat(gardees).mean())
+    gardees = pd.concat(gardees)
+    return round(100 * gardees.mean()) if len(gardees) else None
 
 
 if __name__ == "__main__":
@@ -95,4 +96,5 @@ if __name__ == "__main__":
     assert rappel_hasard({"Delhi": toujours}, {"Delhi": t}, evenements) == 100
     seulement_diwali = pd.Series(jours.isin(pd.date_range("2019-10-26", "2019-10-29")), index=jours)
     assert rappel_hasard({"Delhi": seulement_diwali}, {"Delhi": t}, evenements) == 0
+    assert rappel_hasard({"Delhi": toujours}, {"Delhi": t & False}, evenements) is None
     print("ok")

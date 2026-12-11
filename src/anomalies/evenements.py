@@ -13,7 +13,7 @@ def charger_evenements(chemin):
 def villes_concernees(valeur, villes):
     """Villes de la liste `villes` visées par une cellule de la colonne villes (« toutes » ou noms séparés par ;)."""
     noms = [v.strip() for v in str(valeur).split(";")]
-    return list(villes) if noms == ["toutes"] else [v for v in noms if v in villes]
+    return list(villes) if [n.lower() for n in noms] == ["toutes"] else [v for v in noms if v in villes]
 
 
 def jours_evenements(evenements, villes):
