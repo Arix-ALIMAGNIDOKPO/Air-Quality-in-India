@@ -32,6 +32,8 @@ def acf_pacf(x, retards=30):
 def tracer_acf_pacf(axes, x, titre, retards=30):
     """ACF et PACF côte à côte, avec la bande de non-significativité à 5 % (±1,96 / racine de n)."""
     correlations, partielles = acf_pacf(x, retards)
+    if np.any(np.abs(partielles) > 1):
+        warnings.warn(f"{titre} : PACF hors de [-1, 1], valeurs coupées sur le graphique")
     seuil = 1.96 / np.sqrt(x.notna().sum())
     for ax, valeurs, nom in [(axes[0], correlations, "ACF"), (axes[1], partielles, "PACF")]:
         ax.vlines(range(1, retards + 1), 0, valeurs)

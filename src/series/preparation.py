@@ -39,7 +39,8 @@ def log_complete(serie):
     La décomposition a besoin d'une série sans trou. Renvoie aussi un masque
     des jours comblés pour pouvoir les retirer des résultats.
     """
-    assert (serie.dropna() > 0).all(), "le log demande des valeurs strictement positives"
+    if (serie.dropna() <= 0).any():
+        raise ValueError("le log demande des valeurs strictement positives")
     comble = serie.isna()
     log_serie = np.log(serie).interpolate()
     return log_serie, comble

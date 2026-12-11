@@ -5,6 +5,8 @@ comparé à lui-même d'une année sur l'autre (janvier avec janvier, etc.),
 ce qui neutralise la saisonnalité (Hirsch et al., 1982).
 """
 
+import warnings
+
 import numpy as np
 import pandas as pd
 from scipy.stats import norm
@@ -47,6 +49,8 @@ def kendall_saisonnier(mensuel):
     rangs = (n + 1 + signes.sum(axis=0)) / 2
     covariances = (k + 4 * rangs.T @ rangs - n * (n + 1) ** 2) / 3
     variance_corrigee = covariances.sum()
+    if variance_corrigee <= 0:
+        warnings.warn("variance de Hirsch et Slack négative ou nulle (trop peu d'années) : p-valeur corrigée vide")
 
     s_total = s_mois.sum()
     pentes = [(x[j, g] - x[i, g]) / (j - i)

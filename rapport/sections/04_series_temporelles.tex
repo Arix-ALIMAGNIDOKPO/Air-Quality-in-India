@@ -1,0 +1,274 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[french]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=bleu,urlcolor=bleu]{hyperref}
+
+\definecolor{bleu}{HTML}{1F3864}
+\graphicspath{{../../figures/series/}}
+\captionsetup{font=small,labelfont=bf,labelsep=colon}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\thefigure}{4.\arabic{figure}}
+\renewcommand{\thetable}{4.\arabic{table}}
+\setcounter{section}{3}
+
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}
+
+\newcommand{\ugm}{\,µg/m\textsuperscript{3}}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries\color{bleu} Suivi et prévision de la qualité de l'air\\[2pt] dans les grandes villes indiennes}\\[8pt]
+  {\large Section 4}\\[4pt]
+  {\color{bleu}\rule{\linewidth}{0.8pt}}
+\end{center}
+
+\section{Évolution du PM2.5 dans le temps}
+
+Cette section répond à la deuxième question du projet : comment le PM2.5 évolue-t-il dans le temps, la série est-elle stationnaire, et quelle transformation faut-il lui appliquer ? Les calculs sont dans le notebook \texttt{03\_series.ipynb} et les fonctions dans le dossier \texttt{src/series}.
+
+\subsection{Villes et données}
+
+Nous étudions le PM2.5, le polluant le plus nocif et celui qui pèse le plus dans l'AQI, dans deux villes suivies depuis 2015 et aux climats opposés : Delhi, dans la plaine du Gange au nord, et Chennai, sur la côte sud-est. Nous ne gardons que de vraies mesures : les valeurs exclues ou imputées au prétraitement sont traitées comme manquantes.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Ville & Période & Jours & Jours manquants & Plus long trou \\
+\midrule
+Delhi   & 01/01/2015 -- 01/07/2020 & 2\,009 & 18 & 4 jours \\
+Chennai & 23/03/2015 -- 30/06/2020 & 1\,927 & 76 & 17 jours \\
+\bottomrule
+\end{tabular}
+\caption{Séries journalières de PM2.5 étudiées.}
+\end{table}
+
+Chennai commence le 23 mars 2015, car son PM2.5 n'est pas mesuré avant cette date. Son plus long trou se situe en décembre 2016.
+
+\subsection{Décomposition de la série}
+
+\subsubsection*{Un modèle multiplicatif}
+
+Une série temporelle $X_t$ se décompose en une tendance $T_t$ (l'évolution de fond), une saison $S_t$ (un motif qui se répète) et un résidu $R_t$ (les variations restantes). Dans un modèle additif, $X_t = T_t + S_t + R_t$ et l'amplitude des saisons ne dépend pas du niveau ; dans un modèle multiplicatif, elle lui est proportionnelle :
+\begin{equation}
+  X_t = T_t \times S_t \times R_t
+  \quad\Longleftrightarrow\quad
+  \log X_t = \log T_t + \log S_t + \log R_t .
+  \label{eq:multiplicatif}
+\end{equation}
+
+Sur la série brute, l'écart-type de chaque mois augmente avec sa moyenne : la corrélation entre les deux vaut 0,85 à Delhi et 0,62 à Chennai (figure~\ref{fig:variance}). Les mois les plus pollués sont aussi les plus variables. Après passage au logarithme, la corrélation tombe à environ 0. Nous retenons donc le modèle multiplicatif, c'est-à-dire une décomposition additive du logarithme (équation~\ref{eq:multiplicatif}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{01_variance_niveau.png}
+\caption{Écart-type mensuel en fonction de la moyenne mensuelle, avant et après le logarithme.}
+\label{fig:variance}
+\end{figure}
+
+\subsubsection*{Décomposition MSTL}
+
+Nous utilisons la méthode MSTL, qui sépare deux saisonnalités : la saison s'écrit $S_t = S^{(365)}_t \times S^{(7)}_t$, produit d'une saison annuelle et d'une saison hebdomadaire. Avec seulement cinq à six années de données, la saison annuelle est fixée, identique chaque année : laissée libre, elle dérivait de façon presque linéaire, un effet de la méthode faute d'années suffisantes. Elle est ensuite lissée sur 31 jours. L'option robuste limite l'influence des pics ponctuels, comme Diwali, et les jours manquants sont interpolés pour le calcul uniquement (figures~\ref{fig:delhi} et~\ref{fig:chennai}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{02_decomposition_delhi.png}
+\caption{Décomposition MSTL du PM2.5 à Delhi. La saison et le résidu sont des facteurs multiplicatifs.}
+\label{fig:delhi}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{03_decomposition_chennai.png}
+\caption{Décomposition MSTL du PM2.5 à Chennai.}
+\label{fig:chennai}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Ville & Mois le plus pollué & Mois le moins pollué & Effet de la semaine \\
+\midrule
+Delhi   & novembre ($\times\,2{,}15$) & août ($\times\,0{,}43$)      & environ 3\,\% \\
+Chennai & janvier ($\times\,1{,}33$)  & septembre ($\times\,0{,}73$) & au plus 3,5\,\% \\
+\bottomrule
+\end{tabular}
+\caption{Facteurs saisonniers moyens (1 correspond au niveau de la tendance).}
+\label{tab:saisons}
+\end{table}
+
+La saison annuelle est très forte à Delhi : le PM2.5 y est multiplié par environ 2 de novembre à janvier et divisé par plus de 2 en juillet-août (tableau~\ref{tab:saisons}). L'hiver cumule plusieurs causes : un air froid et stable qui piège les polluants près du sol, les brûlis agricoles d'octobre-novembre et le chauffage. En été, les pluies de la mousson lavent l'atmosphère. À Chennai, ville côtière ventilée toute l'année, la saison est beaucoup plus faible. L'effet de la semaine est négligeable dans les deux villes.
+
+En variance du logarithme, la saison annuelle porte l'essentiel des variations à Delhi (0,30 sur 0,47). À Chennai, c'est le résidu qui domine (0,15 sur 0,24) : les variations d'un jour à l'autre comptent plus que la saison.
+
+\subsubsection*{Tendance}
+
+La tendance monte légèrement à Delhi jusqu'en 2016, puis baisse. À Chennai, elle baisse en 2015, reste stable de 2016 à 2018, puis baisse à nouveau. Pour savoir si cette baisse est significative, nous utilisons le test de Mann-Kendall saisonnier sur les moyennes mensuelles $x_{a,m}$ (année $a$, mois $m$). Il compare chaque mois au même mois des autres années :
+\begin{equation}
+  S = \sum_{m=1}^{12} \sum_{a < b} \operatorname{sgn}\left(x_{b,m} - x_{a,m}\right),
+\end{equation}
+et la pente de Sen, médiane des pentes $(x_{b,m} - x_{a,m})/(b - a)$, donne la baisse typique par an (tableau~\ref{tab:tendance}).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{llccc}
+\toprule
+Ville & Période & Pente de Sen (\ugm{} par an) & $p$-valeur & $p$-valeur corrigée \\
+\midrule
+Delhi   & 2015-2019 & $-5{,}0$ \;($-4$\,\% par an)   & 0,002      & 0,09 \\
+Delhi   & 2015-2020 & $-6{,}7$                       & $< 0{,}001$ & 0,03 \\
+Chennai & 2015-2019 & $-4{,}4$ \;($-8{,}5$\,\% par an) & 0,006      & 0,09 \\
+Chennai & 2015-2020 & $-6{,}0$                       & $< 0{,}001$ & 0,02 \\
+\bottomrule
+\end{tabular}
+\caption{Test de Mann-Kendall saisonnier. La $p$-valeur corrigée tient compte de la corrélation entre mois (Hirsch et Slack, 1984).}
+\label{tab:tendance}
+\end{table}
+
+Sans correction, la baisse paraît très significative. Une fois la corrélation entre mois prise en compte, la $p$-valeur sur 2015-2019 monte à 0,09 dans les deux villes : la baisse n'est significative qu'au seuil de 10\,\%. Avec le premier semestre 2020, elle passe sous 5\,\%, mais ce résultat est tiré par le confinement. Le PM2.5 baisse donc d'environ 5\ugm{} par an dans les deux villes, mais cinq années ne suffisent pas à l'établir avec certitude. À Delhi, l'extension du réseau de stations en 2018, qui a abaissé le niveau mesuré d'environ 5\,\% (voir le prétraitement), peut expliquer une partie de cette baisse.
+
+Le confinement se voit dans le résidu : en avril 2020, le PM2.5 est inférieur de 25\,\% à Delhi et de 36\,\% à Chennai à ce que prévoient la tendance et la saison, le résidu le plus bas des six mois d'avril.
+
+\subsection{La série est-elle stationnaire ?}
+
+Une série est stationnaire si sa moyenne, sa variance et ses autocorrélations ne changent pas dans le temps. C'est une condition des modèles ARIMA utilisés pour la prévision. Nous utilisons trois tests, au seuil de 5\,\% :
+\begin{itemize}
+  \item \textbf{ADF} (Dickey-Fuller augmenté), fondé sur la régression
+  \[
+    \Delta y_t = c + \rho\, y_{t-1} + \sum_{k=1}^{p} \delta_k\, \Delta y_{t-k} + \varepsilon_t .
+  \]
+  L'hypothèse de départ, $\rho = 0$, est une racine unitaire : la série se comporte comme une marche aléatoire ;
+  \item \textbf{KPSS} : l'hypothèse de départ est inverse, la série est stationnaire ;
+  \item \textbf{Zivot-Andrews} : un ADF qui autorise une rupture de niveau à une date inconnue.
+\end{itemize}
+Nous concluons à la stationnarité quand l'ADF rejette son hypothèse et que le KPSS ne rejette pas la sienne. Cinq versions de la série sont testées (tableau~\ref{tab:stationnarite}).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Version testée & Delhi & Chennai \\
+\midrule
+Série brute                         & stationnaire$^{*}$ & à préciser \\
+Logarithme                          & stationnaire$^{*}$ & à préciser \\
+Logarithme différencié              & stationnaire       & stationnaire \\
+Logarithme désaisonnalisé           & à préciser         & à préciser \\
+Résidu (sans tendance ni saisons)   & stationnaire       & stationnaire \\
+\bottomrule
+\end{tabular}
+\caption{Conclusion croisée des tests ADF et KPSS. « À préciser » : les deux tests rejettent. $^{*}$Conclusion des tests, contredite par la saison visible.}
+\label{tab:stationnarite}
+\end{table}
+
+L'ADF rejette la racine unitaire pour toutes les versions ($p < 0{,}03$) : le PM2.5 revient toujours vers son niveau habituel, ce n'est pas une marche aléatoire. Pourtant, la série brute n'est pas stationnaire, puisque sa moyenne change avec la saison. Les tests ne le voient pas à Delhi, car ils ne sont pas faits pour une saisonnalité fixe : sur 5,5 cycles, le cycle annuel ressemble pour eux à une oscillation lente autour d'un niveau stable.
+
+Le logarithme désaisonnalisé n'est stationnaire ni autour d'une constante, ni, sur toute la période, autour d'une tendance linéaire (KPSS avec tendance, $p \le 0{,}01$). Sans 2020, en revanche, Chennai devient stationnaire autour d'une tendance linéaire ($p = 0{,}066$) et Delhi l'est presque ($p = 0{,}044$) : c'est surtout l'année 2020 qui casse la tendance. Quand Zivot-Andrews peut chercher une rupture près de la fin de la série, il la place le 28 février 2020 à Delhi, environ un mois avant le confinement national du 25 mars, et le 26 mars 2020 à Chennai, le lendemain. Ces dates ne changent pas quand on prolonge la recherche jusqu'à fin mai 2020 : ce ne sont pas des effets de la limite du test.
+
+Le résidu est stationnaire dans les deux villes. C'est une vérification plutôt qu'une preuve, car la tendance et les saisons ont été estimées sur les mêmes données.
+
+\bigskip
+\noindent\fcolorbox{bleu}{bleu!5}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+\textbf{Réponse : non, la série n'est pas stationnaire.} Trois transformations la rendent stationnaire, chacune pour une raison :
+\begin{enumerate}
+  \item le \textbf{logarithme}, car la variance augmente avec le niveau ;
+  \item le \textbf{retrait des saisons}, car la moyenne dépend de la période de l'année ;
+  \item le \textbf{retrait de la tendance}, car le niveau évolue lentement, avec une rupture en 2020.
+\end{enumerate}
+Comme il n'y a pas de racine unitaire, la différenciation n'est pas nécessaire. Pour la prévision, la tendance devra toutefois être prolongée, soit par une droite (pente de Sen), soit, moins conseillé, en différenciant une fois ($d = 1$).}}
+\bigskip
+
+\subsection{Autocorrélations et modèles ARIMA candidats}
+
+L'ACF, corrélation entre la série et elle-même décalée de $k$ jours, et la PACF, la même corrélation sans l'effet des jours intermédiaires, servent à choisir les ordres $p$ et $q$ d'un modèle ARIMA$(p, d, q)$. Sur le résidu, la PACF s'annule après le retard 1 à Delhi et après le retard 2 à Chennai : c'est la signature d'un processus autorégressif. Nous comparons ensuite tous les modèles avec $p$ et $q$ entre 0 et 3 grâce au critère BIC, en laissant vides les jours manquants (tableau~\ref{tab:arima}).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Ville & Modèle principal (résidu) & Alternative (résidu) & Avec différenciation \\
+\midrule
+Delhi   & ARIMA(1, 0, 0) & ARIMA(3, 0, 0) & ARIMA(1, 1, 1) \\
+Chennai & ARIMA(1, 0, 1) & ARIMA(2, 0, 0) & ARIMA(1, 1, 2) \\
+\bottomrule
+\end{tabular}
+\caption{Ordres ARIMA transmis à la prévision (meilleurs modèles au BIC).}
+\label{tab:arima}
+\end{table}
+
+La différenciation est moins conseillée : les meilleurs modèles avec $d = 1$ ont une somme des coefficients MA proche de $-1$ ($-0{,}99$ et $-0{,}97$), signe d'une sur-différenciation, cohérent avec l'absence de racine unitaire.
+
+À Delhi, le modèle retenu pour le résidu (sur le logarithme) est
+\[
+  r_t = c + \phi\, r_{t-1} + \varepsilon_t, \qquad \hat\phi = 0{,}64 .
+\]
+Un écart à la normale y est presque effacé au bout d'une semaine ($0{,}64^7 \approx 0{,}04$). À Chennai, le coefficient autorégressif vaut 0,75 et l'écart dure un peu plus. Au-delà de quelques jours, une prévision repose donc surtout sur la tendance et les saisons :
+\[
+  \log \hat X_{t+h} = \log \hat T_{t+h} + \log \hat S_{t+h} + \hat r_{t+h},
+  \qquad r_t = \log R_t .
+\]
+Il reste de petites autocorrélations dans les résidus des modèles (au plus 0,07), notamment à 7 et 14 jours à Delhi ; l'ARIMA(3, 0, 3) les supprime jusqu'à 14 jours, pour un BIC à peine plus élevé.
+
+\subsection{Lissages}
+
+Les moyennes mobiles décrivent la série : sur 365 jours, elle suit la même évolution que la tendance MSTL. Pour la prévision, nous comparons le lissage exponentiel simple, la méthode de Holt (niveau et tendance) et celle de Holt-Winters (niveau, tendance et saison), appliqués au logarithme $y_t$ des moyennes mensuelles. Holt-Winters met à jour chaque mois un niveau $\ell_t$, une pente $b_t$ et une saison $s_t$ :
+\[
+\begin{aligned}
+  \ell_t &= \alpha\,(y_t - s_{t-12}) + (1-\alpha)(\ell_{t-1} + b_{t-1}),\\
+  b_t    &= \beta\,(\ell_t - \ell_{t-1}) + (1-\beta)\, b_{t-1},\\
+  s_t    &= \gamma\,(y_t - \ell_t) + (1-\gamma)\, s_{t-12},
+\end{aligned}
+\qquad
+\hat y_{t+h} = \ell_t + h\, b_t + s_{t+h-12} \quad (h \le 12).
+\]
+Proches de 0, les paramètres $\alpha$, $\beta$ et $\gamma$ gardent la composante fixe ; proches de 1, ils la font suivre les dernières valeurs.
+
+Chaque méthode apprend sur les années passées et prévoit les 12 mois de 2018, puis ceux de 2019. Nous les comparons à une prévision naïve saisonnière, où chaque mois prend la valeur du même mois de l'année précédente (tableau~\ref{tab:lissages} et figure~\ref{fig:lissages}).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Ville & Année testée & Lissage simple & Holt & Holt-Winters & Naïve saisonnière \\
+\midrule
+Delhi   & 2018 & 83,2  & 84,2  & \textbf{11,8} & 17,8 \\
+Delhi   & 2019 & 121,1 & 129,8 & \textbf{9,8}  & 10,6 \\
+Chennai & 2018 & \textbf{8,3} & 8,4   & 11,6 & 8,6 \\
+Chennai & 2019 & 21,1  & 19,3  & 14,5 & \textbf{9,5} \\
+\bottomrule
+\end{tabular}
+\caption{Erreur absolue moyenne (MAE, en \ugm) des prévisions mensuelles.}
+\label{tab:lissages}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{10_previsions_lissages.png}
+\caption{Prévisions des moyennes mensuelles de 2019, apprises sur 2015-2018.}
+\label{fig:lissages}
+\end{figure}
+
+À Delhi, Holt-Winters est de loin le meilleur des trois lissages. Il fait aussi mieux que la prévision naïve les deux années, nettement en 2018, de peu en 2019. Le lissage simple et Holt prolongent le niveau du dernier mois appris, décembre, et surestiment tout le printemps et l'été : ils ne sont pas faits pour une série saisonnière. À Chennai, où la saison est faible, aucun lissage ne bat la prévision naïve les deux années : en 2018, le lissage simple et Holt font à peine mieux qu'elle (8,3 et 8,4 contre 8,6), mais en 2019 elle est nettement meilleure (9,5 contre 14,5 au mieux). Nous retenons Holt-Winters pour Delhi ; pour Chennai, la prévision naïve saisonnière reste la référence à battre.
+
+\subsection{Conclusion}
+
+\begin{itemize}
+  \item Le PM2.5 suit un modèle multiplicatif. À Delhi, il est dominé par une forte saison annuelle (multiplié par 2 en hiver, divisé par 2 en été) ; à Chennai, la saison est faible et les variations d'un jour à l'autre dominent.
+  \item Il baisse d'environ 5\ugm{} par an dans les deux villes entre 2015 et 2019, une baisse significative seulement au seuil de 10\,\%.
+  \item La série n'est pas stationnaire. Le logarithme, puis le retrait des saisons et de la tendance, la rendent stationnaire, sans qu'il faille la différencier.
+  \item Pour la prévision, nous proposons un ARIMA(1, 0, 0) pour Delhi et un ARIMA(1, 0, 1) pour Chennai sur le résidu, ainsi que Holt-Winters pour Delhi ; pour Chennai, la prévision naïve saisonnière reste la référence.
+\end{itemize}
+
+Ces résultats portent sur deux villes et cinq années et demie. Le confinement de 2020 crée une rupture que les modèles ne prennent pas en compte, et la décomposition, calculée avec des fenêtres centrées, est moins fiable en fin de série, là où commence la prévision.
+
+\end{document}

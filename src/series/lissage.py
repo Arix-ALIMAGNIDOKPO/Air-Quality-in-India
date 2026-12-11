@@ -1,5 +1,7 @@
 """Lissages : moyenne mobile, lissage exponentiel simple, Holt et Holt-Winters (tâche D5).
 
+Auto-test, depuis la racine du dépôt : python -m src.series.lissage
+
 Les lissages exponentiels sont appliqués au log des moyennes mensuelles :
 sur le log, le modèle additif correspond au modèle multiplicatif retenu en partie 2.
 """
@@ -23,7 +25,7 @@ def moyenne_mobile(serie, fenetre):
     """
     if fenetre % 2 == 0:
         raise ValueError("la fenêtre doit être impaire pour être centrée")
-    moyenne = serie.rolling(fenetre, center=True, min_periods=int(0.8 * fenetre)).mean()
+    moyenne = serie.rolling(fenetre, center=True, min_periods=int(np.ceil(0.8 * fenetre))).mean()
     moitie = fenetre // 2
     moyenne.iloc[:moitie] = np.nan
     moyenne.iloc[len(moyenne) - moitie:] = np.nan
