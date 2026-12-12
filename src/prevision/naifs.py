@@ -21,13 +21,24 @@ HORIZON = 7   # on prévoit de J+1 à J+7
 
 
 def verifier_historique(historique):
-    """Vérifie que l'historique est une série datée, non vide et rangée dans l'ordre des dates."""
+    """Vérifie que l'historique est un calendrier journalier continu, non vide.
+
+    Les dates doivent être à minuit et se suivre de un jour exactement : pas de
+    doublon, pas de désordre, pas de jour supprimé (un jour non mesuré reste
+    présent avec la valeur NaN, comme dans serie_journaliere).
+    """
     if not isinstance(historique.index, pd.DatetimeIndex):
         raise TypeError("l'historique doit être indexé par des dates")
     if historique.empty:
         raise ValueError("l'historique est vide")
-    if not historique.index.is_monotonic_increasing:
-        raise ValueError("les dates de l'historique doivent être croissantes")
+    dates = historique.index
+    if not dates.equals(dates.normalize()):
+        raise ValueError("les dates de l'historique doivent être à minuit (00:00)")
+    # Un seul test pour l'unicité, l'ordre et l'absence de trou :
+    # un doublon donne un écart de 0 jour, un désordre un écart négatif, un trou un écart de 2 jours ou plus.
+    if not (dates[1:] - dates[:-1] == pd.Timedelta(days=1)).all():
+        raise ValueError("les dates de l'historique doivent se suivre de un jour exactement "
+                         "(pas de doublon, pas de désordre, pas de jour supprimé)")
 
 
 def dates_cibles(historique, horizon=HORIZON):
@@ -114,4 +125,18 @@ if __name__ == "__main__":
     except ValueError:
         pass
 
-    print("\nLes 5 contrôles sont passés.")
+    # Contrôles 6 à 8 : un historique qui n'est pas un calendrier journalier continu est refusé.
+    doublon = pd.concat([historique, historique[[pd.Timestamp("2019-01-16")]]]).sort_index()
+    jour_supprime = historique.drop(pd.Timestamp("2019-01-16"))
+    heure_non_nulle = historique.copy()
+    heure_non_nulle.index = heure_non_nulle.index + pd.Timedelta(minutes=30)
+    for nom, mauvais in [("doublon", doublon), ("jour supprimé", jour_supprime),
+                         ("heure non nulle", heure_non_nulle)]:
+        for modele in (persistance, naif_saisonnier):
+            try:
+                modele(mauvais)
+                raise AssertionError(f"{modele.__name__} aurait dû refuser l'historique ({nom})")
+            except ValueError:
+                pass
+
+    print("\nLes 8 contrôles sont passés.")
