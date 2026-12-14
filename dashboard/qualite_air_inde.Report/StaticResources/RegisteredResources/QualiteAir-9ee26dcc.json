@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/microsoft/powerbi-desktop-samples/main/Report%20Theme%20JSON%20Schema/reportThemeSchema-2.153.json",
-  "name": "QualiteAir-03fef509.json",
+  "name": "QualiteAir-9ee26dcc.json",
   "dataColors": [
     "#C2615F",
     "#4A7DB5",
@@ -23,23 +23,23 @@
   "tableAccent": "#1C5E47",
   "textClasses": {
     "callout": {
-      "fontSize": 28,
-      "fontFace": "Georgia",
+      "fontSize": 32,
+      "fontFace": "Nunito, 'Segoe UI', sans-serif",
       "color": "#1C1917"
     },
     "title": {
-      "fontSize": 13,
-      "fontFace": "Segoe UI Semibold",
+      "fontSize": 14,
+      "fontFace": "Nunito, 'Segoe UI', sans-serif",
       "color": "#1C1917"
     },
     "header": {
       "fontSize": 12,
-      "fontFace": "Segoe UI Semibold",
+      "fontFace": "Nunito, 'Segoe UI', sans-serif",
       "color": "#1C1917"
     },
     "label": {
       "fontSize": 10,
-      "fontFace": "Segoe UI",
+      "fontFace": "Nunito, 'Segoe UI', sans-serif",
       "color": "#57534E"
     }
   },
@@ -54,7 +54,7 @@
                 "color": "#E7E5E4"
               }
             },
-            "radius": 6
+            "radius": 8
           }
         ],
         "dropShadow": [

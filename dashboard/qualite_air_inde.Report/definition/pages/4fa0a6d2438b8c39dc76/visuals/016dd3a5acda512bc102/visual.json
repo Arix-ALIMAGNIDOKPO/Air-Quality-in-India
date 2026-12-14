@@ -5,7 +5,7 @@
     "x": 32,
     "y": 320,
     "z": 1000,
-    "height": 448,
+    "height": 388,
     "width": 1856,
     "tabOrder": 1000
   },
@@ -61,7 +61,8 @@
                 }
               },
               "queryRef": "Décomposition.Tendance de fond",
-              "nativeQueryRef": "Tendance de fond"
+              "nativeQueryRef": "Tendance de fond",
+              "displayName": "Tendance de fond"
             },
             {
               "field": {
@@ -75,7 +76,8 @@
                 }
               },
               "queryRef": "Polluants.Seuil journalier",
-              "nativeQueryRef": "Seuil journalier"
+              "nativeQueryRef": "Seuil journalier",
+              "displayName": "Seuil journalier"
             }
           ]
         }
@@ -96,6 +98,13 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "markerSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "7D"
                 }
               }
             },
@@ -254,7 +263,14 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
                 }
               }
             },
@@ -293,6 +309,13 @@
               "expr": {
                 "Literal": {
                   "Value": "10D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
                 }
               }
             },
@@ -345,6 +368,13 @@
               "expr": {
                 "Literal": {
                   "Value": "10D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
                 }
               }
             },
@@ -428,14 +458,21 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'''Segoe UI Semibold'', wf_segoe-ui_semibold, helvetica, arial, sans-serif'"
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
                 }
               }
             },
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },
@@ -466,14 +503,21 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Tendance de fond : PM2.5 de Delhi et de Chennai, une fois retirés l’effet des saisons et les variations d’un jour à l’autre'"
+                  "Value": "'Tendance de fond (PM2.5 de Delhi et de Chennai) : niveau une fois retirés l’effet des saisons et les variations d’un jour à l’autre'"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
                 }
               }
             },
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "11D"
                 }
               }
             },
@@ -546,7 +590,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "6D"
+                  "Value": "8D"
                 }
               }
             }

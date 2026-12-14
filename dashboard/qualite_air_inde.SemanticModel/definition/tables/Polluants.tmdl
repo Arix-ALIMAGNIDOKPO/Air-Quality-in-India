@@ -1,24 +1,29 @@
 /// Les 12 polluants et l'indice de qualité de l'air (AQI), avec leur unité et les seuils des normes nationales indiennes de qualité de l'air (NAAQS 2009). Seuil vide : pas de norme comparable à une moyenne journalière ou annuelle.
 table Polluants
+	lineageTag: d555ceae-8ea9-4d74-a68a-b39790c9ef1a
 
 	/// Seuil journalier du polluant sélectionné, tracé comme repère sur les courbes.
 	measure 'Seuil journalier' = SELECTEDVALUE(Polluants[Seuil 24 h])
 		formatString: #,##0
+		lineageTag: 7e450547-efa8-46b3-b84d-55b97a9a9d5b
 
 	/// Unité du polluant sélectionné.
 	measure Unité = SELECTEDVALUE(Polluants[Unité de mesure])
+		lineageTag: 54b6a020-85df-4742-af69-36f3c3fd7088
 
 	/// Code du polluant tel qu'il figure dans les mesures.
 	column Code
 		dataType: string
 		isHidden
 		isKey
+		lineageTag: a1c39dd7-cf80-410f-ac8b-49f91901a6d5
 		summarizeBy: none
 		sourceColumn: code
 
 	/// Nom affiché du polluant.
 	column Polluant
 		dataType: string
+		lineageTag: c4567996-33f4-4fd9-9e85-72e6bdd175d0
 		summarizeBy: none
 		sourceColumn: polluant
 		sortByColumn: Ordre
@@ -27,6 +32,7 @@ table Polluants
 	column 'Unité de mesure'
 		dataType: string
 		isHidden
+		lineageTag: a3ab13a5-8c77-4537-967b-351a9e7f5688
 		summarizeBy: none
 		sourceColumn: unite
 
@@ -34,6 +40,7 @@ table Polluants
 	column 'Seuil 24 h'
 		dataType: double
 		isHidden
+		lineageTag: 34ab8baa-4eae-4875-a9c0-bca5799e6fe6
 		summarizeBy: none
 		sourceColumn: seuil_journalier
 
@@ -41,12 +48,14 @@ table Polluants
 	column 'Seuil annuel'
 		dataType: double
 		isHidden
+		lineageTag: 6e7f8750-3e4c-4688-8155-8fe2f6c09e1b
 		summarizeBy: none
 		sourceColumn: seuil_annuel
 
 	column Ordre
 		dataType: int64
 		isHidden
+		lineageTag: 3c778a5b-8124-4068-b751-1df2b58597ec
 		summarizeBy: none
 		sourceColumn: ordre
 

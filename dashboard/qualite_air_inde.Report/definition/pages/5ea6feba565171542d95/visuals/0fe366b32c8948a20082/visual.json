@@ -1,123 +1,128 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
-  "name": "0559fca9dd72d79bc698",
+  "name": "0fe366b32c8948a20082",
   "position": {
-    "x": 972,
-    "y": 792,
+    "x": 32,
+    "y": 732,
     "z": 1000,
-    "height": 256,
-    "width": 916,
+    "height": 324,
+    "width": 1112,
     "tabOrder": 1000
   },
   "visual": {
-    "visualType": "columnChart",
+    "visualType": "tableEx",
     "query": {
       "queryState": {
-        "Category": {
+        "Values": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Échéances"
+                      "Entity": "Calendrier"
                     }
                   },
-                  "Property": "Échéance"
+                  "Property": "Date"
                 }
               },
-              "queryRef": "Échéances.Échéance",
-              "nativeQueryRef": "Échéance"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
+              "queryRef": "Calendrier.Date",
+              "nativeQueryRef": "Date",
+              "displayName": "Jour"
+            },
             {
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Prévisions"
+                      "Entity": "Pics anormaux"
                     }
                   },
-                  "Property": "Part des dépassements annoncés"
+                  "Property": "PM2.5 le jour du pic"
                 }
               },
-              "queryRef": "Prévisions.Part des dépassements annoncés",
-              "nativeQueryRef": "Part des dépassements annoncés"
+              "queryRef": "Pics anormaux.PM2.5 le jour du pic",
+              "nativeQueryRef": "PM2.5 le jour du pic",
+              "displayName": "PM2.5 (µg/m³)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pics anormaux"
+                    }
+                  },
+                  "Property": "Multiple du seuil journalier"
+                }
+              },
+              "queryRef": "Pics anormaux.Multiple du seuil journalier",
+              "nativeQueryRef": "Multiple du seuil journalier",
+              "displayName": "Fois le seuil"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pics anormaux"
+                    }
+                  },
+                  "Property": "Événement associé"
+                }
+              },
+              "queryRef": "Pics anormaux.Événement associé",
+              "nativeQueryRef": "Événement associé",
+              "displayName": "Événement"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Pics anormaux"
+                  }
+                },
+                "Property": "PM2.5 le jour du pic"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {
-      "dataPoint": [
+      "columnHeaders": [
         {
           "properties": {
-            "defaultColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#5B4B8A'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ],
-      "labels": [
-        {
-          "properties": {
-            "show": {
+            "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
                 }
               }
             },
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "12D"
                 }
               }
             },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#57534E'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ],
-      "categoryAxis": [
-        {
-          "properties": {
-            "show": {
+            "bold": {
               "expr": {
                 "Literal": {
                   "Value": "true"
                 }
               }
             },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
-            },
-            "labelColor": {
+            "fontColor": {
               "solid": {
                 "color": {
                   "expr": {
@@ -128,61 +133,209 @@
                 }
               }
             },
-            "showAxisTitle": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
                 }
               }
             },
-            "gridlineShow": {
+            "columnAdjustment": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "'growToFit'"
                 }
               }
             },
-            "axisType": {
+            "outlineStyle": {
               "expr": {
                 "Literal": {
-                  "Value": "'Categorical'"
+                  "Value": "2L"
+                }
+              }
+            },
+            "outlineColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E7E5E4'"
+                    }
+                  }
                 }
               }
             }
           }
         }
       ],
-      "valueAxis": [
+      "values": [
         {
           "properties": {
-            "show": {
+            "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
                 }
               }
             },
-            "gridlineShow": {
+            "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "12D"
                 }
               }
             },
-            "showAxisTitle": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
+            "fontColorPrimary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1C1917'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontColorSecondary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1C1917'"
+                    }
+                  }
+                }
+              }
+            },
+            "backColorPrimary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FAF9F8'"
+                    }
+                  }
                 }
               }
             }
           }
         }
       ],
-      "legend": [
+      "grid": [
         {
           "properties": {
-            "show": {
+            "gridHorizontal": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "gridVertical": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "5D"
+                }
+              }
+            },
+            "outlineColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "dataBars": {
+              "positiveColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#E8B6B4'"
+                      }
+                    }
+                  }
+                }
+              },
+              "negativeColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#C2615F'"
+                      }
+                    }
+                  }
+                }
+              },
+              "axisColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#E7E5E4'"
+                      }
+                    }
+                  }
+                }
+              },
+              "reverseDirection": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              },
+              "hideText": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Pics anormaux.PM2.5 le jour du pic"
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
               "expr": {
                 "Literal": {
                   "Value": "false"
@@ -207,21 +360,28 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Dépassements annoncés selon l’échéance'"
+                  "Value": "'Pics les plus forts'"
                 }
               }
             },
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'''Segoe UI Semibold'', wf_segoe-ui_semibold, helvetica, arial, sans-serif'"
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
                 }
               }
             },
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },
@@ -252,14 +412,21 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Part des jours au-dessus de 60 µg/m³ que la prévision avait annoncés ; à Chennai, ces jours sont rares et moins bien annoncés'"
+                  "Value": "'Classés du plus fort au plus faible ; « fois le seuil » : rapport au seuil journalier de 60 µg/m³'"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
                 }
               }
             },
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "11D"
                 }
               }
             },
@@ -332,7 +499,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "6D"
+                  "Value": "8D"
                 }
               }
             }
@@ -392,7 +559,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Part des jours de dépassement du seuil journalier annoncés par la prévision, de 1 à 7 jours à l’avance.'"
+                  "Value": "'Tableau des jours de pic anormal classés par niveau de PM2.5, avec l’événement associé.'"
                 }
               }
             }

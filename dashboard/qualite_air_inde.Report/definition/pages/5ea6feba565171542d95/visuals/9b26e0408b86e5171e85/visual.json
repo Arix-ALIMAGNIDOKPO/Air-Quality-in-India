@@ -3,10 +3,10 @@
   "name": "9b26e0408b86e5171e85",
   "position": {
     "x": 32,
-    "y": 20,
+    "y": 18,
     "z": 100,
-    "height": 48,
-    "width": 1240,
+    "height": 80,
+    "width": 1260,
     "tabOrder": 100
   },
   "visual": {
@@ -19,11 +19,24 @@
               {
                 "textRuns": [
                   {
-                    "value": "Quels pics surveiller ? Les épisodes anormaux et leurs causes",
+                    "value": "Épisodes de pollution anormaux et causes probables",
                     "textStyle": {
-                      "fontFamily": "Georgia",
-                      "fontSize": "26px",
-                      "color": "#1C1917"
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
+                      "fontSize": "28px",
+                      "color": "#FFFFFF",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Jours où le PM2.5 dépasse nettement son niveau des 30 jours précédents, dans les 5 villes où ces épisodes sont détectés",
+                    "textStyle": {
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
+                      "fontSize": "15px",
+                      "color": "#C9DDD5"
                     }
                   }
                 ]

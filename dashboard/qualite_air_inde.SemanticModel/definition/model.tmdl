@@ -7,7 +7,9 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-	annotation __PBI_TimeIntelligenceEnabled = 0
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
 
 ref table Villes
 ref table Polluants
@@ -18,4 +20,7 @@ ref table 'Pics anormaux'
 ref table Échéances
 ref table Prévisions
 ref table Scores
+ref table Niveaux
+
+ref cultureInfo fr-FR
 

@@ -3,7 +3,7 @@
   "name": "a9e7e02515e58fca0cad",
   "position": {
     "x": 32,
-    "y": 128,
+    "y": 136,
     "z": 1000,
     "height": 920,
     "width": 1040,
@@ -54,17 +54,17 @@
           "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
                       "Entity": "Villes"
                     }
                   },
-                  "Property": "Latitude"
+                  "Property": "Latitude de la ville"
                 }
               },
-              "queryRef": "Villes.Latitude",
-              "nativeQueryRef": "Latitude"
+              "queryRef": "Villes.Latitude de la ville",
+              "nativeQueryRef": "Latitude de la ville"
             }
           ]
         },
@@ -72,17 +72,17 @@
           "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
                       "Entity": "Villes"
                     }
                   },
-                  "Property": "Longitude"
+                  "Property": "Longitude de la ville"
                 }
               },
-              "queryRef": "Villes.Longitude",
-              "nativeQueryRef": "Longitude"
+              "queryRef": "Villes.Longitude de la ville",
+              "nativeQueryRef": "Longitude de la ville"
             }
           ]
         },
@@ -100,7 +100,8 @@
                 }
               },
               "queryRef": "Villes.PM2.5 moyen 2019",
-              "nativeQueryRef": "PM2.5 moyen 2019"
+              "nativeQueryRef": "PM2.5 moyen 2019",
+              "displayName": "PM2.5 moyen 2019 (µg/m³)"
             },
             {
               "field": {
@@ -114,7 +115,8 @@
                 }
               },
               "queryRef": "Villes.Multiple de la norme",
-              "nativeQueryRef": "Multiple de la norme"
+              "nativeQueryRef": "Multiple de la norme",
+              "displayName": "Fois la norme annuelle"
             }
           ]
         }
@@ -182,14 +184,14 @@
             "bubbleRadius": {
               "expr": {
                 "Literal": {
-                  "Value": "12L"
+                  "Value": "9L"
                 }
               }
             },
             "mapTransparency": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "15D"
                 }
               }
             },
@@ -234,7 +236,14 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
                 }
               }
             },
@@ -246,6 +255,13 @@
                       "Value": "'#1C1917'"
                     }
                   }
+                }
+              }
+            },
+            "enableBackground": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -272,7 +288,14 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "11D"
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
                 }
               }
             },
@@ -301,21 +324,28 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Les 26 villes suivies, colorées par profil de pollution'"
+                  "Value": "'Les 26 villes suivies, par profil de pollution'"
                 }
               }
             },
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'''Segoe UI Semibold'', wf_segoe-ui_semibold, helvetica, arial, sans-serif'"
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
                 }
               }
             },
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },
@@ -346,14 +376,21 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Profils établis sur 2019 ; « Non analysée » : données 2019 insuffisantes'"
+                  "Value": "'Couleur : profil de pollution. « Non analysée » : données de 2019 insuffisantes pour établir un profil'"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
                 }
               }
             },
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "11D"
                 }
               }
             },
@@ -426,7 +463,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "6D"
+                  "Value": "8D"
                 }
               }
             }

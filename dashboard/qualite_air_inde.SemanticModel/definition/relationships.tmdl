@@ -26,7 +26,6 @@ relationship 'Pics anormaux vers Calendrier'
 	fromColumn: 'Pics anormaux'.Date
 	toColumn: Calendrier.Date
 
-
 relationship 'Prévisions vers Villes'
 	fromColumn: Prévisions.Ville
 	toColumn: Villes.Ville
@@ -46,3 +45,4 @@ relationship 'Scores vers Villes'
 relationship 'Scores vers Échéances'
 	fromColumn: Scores.Horizon
 	toColumn: Échéances.Horizon
+

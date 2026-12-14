@@ -3,7 +3,7 @@
   "name": "652d660c2e415dc5cce7",
   "position": {
     "x": 1096,
-    "y": 896,
+    "y": 904,
     "z": 1000,
     "height": 152,
     "width": 792,
@@ -19,11 +19,12 @@
               {
                 "textRuns": [
                   {
-                    "value": "Ce que disent les profils",
+                    "value": "Lecture des profils",
                     "textStyle": {
-                      "fontFamily": "Georgia",
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
                       "fontSize": "15px",
-                      "color": "#1C1917"
+                      "color": "#1C1917",
+                      "fontWeight": "bold"
                     }
                   }
                 ]
@@ -33,15 +34,16 @@
                   {
                     "value": "Plaine du Gange",
                     "textStyle": {
-                      "fontFamily": "Segoe UI Semibold",
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
                       "fontSize": "13px",
-                      "color": "#C2615F"
+                      "color": "#C2615F",
+                      "fontWeight": "bold"
                     }
                   },
                   {
-                    "value": " (Delhi, Gurugram, Kolkata, Lucknow, Patna) : les niveaux les plus élevés, avec un pic chaque hiver. Le levier est régional et saisonnier.",
+                    "value": " (Delhi, Gurugram, Kolkata, Lucknow, Patna) : niveaux les plus élevés, avec un pic chaque hiver. Le levier est régional et saisonnier.",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
                       "fontSize": "13px",
                       "color": "#1C1917"
                     }
@@ -53,15 +55,16 @@
                   {
                     "value": "Villes minières",
                     "textStyle": {
-                      "fontFamily": "Segoe UI Semibold",
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
                       "fontSize": "13px",
-                      "color": "#4A7DB5"
+                      "color": "#4A7DB5",
+                      "fontWeight": "bold"
                     }
                   },
                   {
                     "value": " (Brajrajnagar, Talcher) : CO et SO2 élevés, liés à l’extraction du charbon. Le levier est le contrôle des sources industrielles.",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
                       "fontSize": "13px",
                       "color": "#1C1917"
                     }
@@ -73,15 +76,16 @@
                   {
                     "value": "Autres villes",
                     "textStyle": {
-                      "fontFamily": "Segoe UI Semibold",
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
                       "fontSize": "13px",
-                      "color": "#1C5E47"
+                      "color": "#1C5E47",
+                      "fontWeight": "bold"
                     }
                   },
                   {
-                    "value": " : niveaux plus faibles, surtout dans le Sud ; la proximité de la mer aide à disperser les polluants.",
+                    "value": " : niveaux plus faibles, surtout dans le Sud, où la proximité de la mer aide à disperser les polluants.",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
                       "fontSize": "13px",
                       "color": "#1C1917"
                     }
@@ -175,7 +179,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "6D"
+                  "Value": "8D"
                 }
               }
             }

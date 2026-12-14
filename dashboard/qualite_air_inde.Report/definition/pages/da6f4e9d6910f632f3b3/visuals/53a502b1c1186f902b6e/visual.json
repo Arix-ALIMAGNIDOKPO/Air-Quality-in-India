@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
-  "name": "95cdde507e74469da11e",
+  "name": "53a502b1c1186f902b6e",
   "position": {
-    "x": 32,
-    "y": 72,
-    "z": 200,
-    "height": 32,
-    "width": 1240,
-    "tabOrder": 200
+    "x": 0,
+    "y": 0,
+    "z": 50,
+    "height": 112,
+    "width": 1920,
+    "tabOrder": 50
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Delhi et Chennai, chaque jour de 2019 : PM2.5 prévu de 1 à 7 jours à l’avance par le modèle retenu (ARIMA, réajusté chaque semaine), comparé à la mesure",
+                    "value": " ",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "14px",
-                      "color": "#57534E"
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
+                      "fontSize": "10px",
+                      "color": "#17352D"
                     }
                   }
                 ]
@@ -66,7 +66,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#17352D'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
                 }
               }
             }

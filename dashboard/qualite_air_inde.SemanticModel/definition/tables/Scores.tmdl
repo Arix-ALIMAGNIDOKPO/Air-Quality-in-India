@@ -1,27 +1,34 @@
 /// Erreur des prévisions du PM2.5 sur 2019, par ville, méthode et échéance, telle que calculée dans le notebook de prévision. Une ligne = une ville, une méthode, une échéance.
 table Scores
+	lineageTag: 5bffde8b-188e-4063-be43-6b1e84f6e5e1
 
 	/// Écart moyen, en µg/m³, entre la prévision ARIMA et la mesure, pour l'échéance choisie.
 	measure 'Erreur moyenne du modèle' = CALCULATE(AVERAGE(Scores[Erreur absolue moyenne]), Scores[Modèle] = "arima")
 		formatString: #,##0.0
+		lineageTag: 1be66dae-6161-4f47-a8c0-6f2d0d2872f6
 
 	/// Écart moyen, en µg/m³, quand on reprend simplement la dernière mesure connue (persistance).
 	measure 'Erreur moyenne de la persistance' = CALCULATE(AVERAGE(Scores[Erreur absolue moyenne]), Scores[Modèle] = "persistance")
 		formatString: #,##0.0
+		lineageTag: d6c7eae4-d21c-400a-9888-abed18a35429
 
 	/// Part de l'erreur évitée par le modèle par rapport à la reprise de la dernière mesure connue.
 	measure 'Réduction de l''erreur' = 1 - DIVIDE([Erreur moyenne du modèle], [Erreur moyenne de la persistance])
 		formatString: 0%
+		lineageTag: cf40792e-7930-4248-a9f6-38aad7d22355
 
 	/// Phrase de contexte sous l'erreur moyenne du modèle.
 	measure 'Contexte erreur du modèle' = "µg/m³ d'écart moyen à " & SELECTEDVALUE('Échéances'[Échéance]) & ", contre " & FORMAT([Erreur moyenne de la persistance], "0.0") & " en reprenant la dernière mesure connue"
+		lineageTag: 92d037a7-478e-4605-8c7f-fc3197e6fb29
 
 	/// Phrase de contexte sous la réduction de l'erreur.
 	measure 'Contexte réduction de l''erreur' = IF([Réduction de l'erreur] >= 0, "d'erreur en moins", "d'erreur en plus") & " que la simple reprise de la dernière mesure connue"
+		lineageTag: 3568291b-7889-4b35-8c47-7527c2d60b3b
 
 	column Ville
 		dataType: string
 		isHidden
+		lineageTag: 837b6d67-d401-4f31-81b7-df3a3985897c
 		summarizeBy: none
 		sourceColumn: ville
 
@@ -29,6 +36,7 @@ table Scores
 	column Modèle
 		dataType: string
 		isHidden
+		lineageTag: 79a4fcff-88d1-4490-b437-47479eb580a9
 		summarizeBy: none
 		sourceColumn: modele
 
@@ -37,6 +45,7 @@ table Scores
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 60d0ba5f-62a3-4272-8369-9379f7835b8b
 		summarizeBy: none
 		sourceColumn: horizon
 
@@ -44,6 +53,7 @@ table Scores
 	column 'Erreur absolue moyenne'
 		dataType: double
 		isHidden
+		lineageTag: 6433bda1-2c50-40f1-9e36-aaa581da72ef
 		summarizeBy: none
 		sourceColumn: mae
 

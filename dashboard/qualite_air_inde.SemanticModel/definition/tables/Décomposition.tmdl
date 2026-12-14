@@ -1,13 +1,16 @@
 /// Tendance de fond du PM2.5 issue de la décomposition multiplicative des séries de Delhi et de Chennai (une ligne = une ville, un jour). La tendance retire l'effet des saisons et les variations d'un jour à l'autre.
 table Décomposition
+	lineageTag: 4f8c5293-ff5f-412b-ad93-d6275342ff5c
 
 	/// Tendance de fond du PM2.5 ; vide si le polluant sélectionné n'est pas le PM2.5 ou si la ville n'a pas été décomposée.
 	measure 'Tendance de fond' = IF(SELECTEDVALUE(Polluants[Code]) = "PM2.5", AVERAGE('Décomposition'[Tendance]))
 		formatString: #,##0.0
+		lineageTag: b5eb6b0f-095d-49bc-bc0a-8bde158ccd46
 
 	column Ville
 		dataType: string
 		isHidden
+		lineageTag: 433b4c82-fcb7-41f7-8c14-317c9e8eed0a
 		summarizeBy: none
 		sourceColumn: ville
 
@@ -15,6 +18,7 @@ table Décomposition
 		dataType: dateTime
 		isHidden
 		formatString: dd/mm/yyyy
+		lineageTag: 69b37d35-572d-4b24-9a3b-641bb90e6a0f
 		summarizeBy: none
 		sourceColumn: date
 
@@ -22,6 +26,7 @@ table Décomposition
 	column Tendance
 		dataType: double
 		isHidden
+		lineageTag: 02a4094e-1102-4fa7-b72d-e2449f1f8bad
 		summarizeBy: none
 		sourceColumn: tendance
 

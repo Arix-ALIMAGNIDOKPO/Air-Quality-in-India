@@ -11,7 +11,7 @@
       "type": "SharedResources"
     },
     "customTheme": {
-      "name": "QualiteAir-03fef509.json",
+      "name": "QualiteAir-9ee26dcc.json",
       "reportVersionAtImport": {
         "visual": "1.8.96",
         "report": "2.0.96",
@@ -59,8 +59,8 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "QualiteAir-03fef509.json",
-          "path": "QualiteAir-03fef509.json",
+          "name": "QualiteAir-9ee26dcc.json",
+          "path": "QualiteAir-9ee26dcc.json",
           "type": "CustomTheme"
         }
       ]

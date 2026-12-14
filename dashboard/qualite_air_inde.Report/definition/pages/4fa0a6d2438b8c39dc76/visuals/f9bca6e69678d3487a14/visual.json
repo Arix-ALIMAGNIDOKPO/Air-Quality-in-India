@@ -3,10 +3,10 @@
   "name": "f9bca6e69678d3487a14",
   "position": {
     "x": 1312,
-    "y": 24,
+    "y": 16,
     "z": 3000,
     "height": 80,
-    "width": 296,
+    "width": 304,
     "tabOrder": 3000
   },
   "visual": {
@@ -81,6 +81,13 @@
                   "Value": "10D"
                 }
               }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
+                }
+              }
             }
           }
         }
@@ -91,7 +98,7 @@
             "textSize": {
               "expr": {
                 "Literal": {
-                  "Value": "11D"
+                  "Value": "12D"
                 }
               }
             },
@@ -103,6 +110,13 @@
                       "Value": "'#1C1917'"
                     }
                   }
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Nunito, ''Segoe UI'', sans-serif'"
                 }
               }
             }
@@ -259,7 +273,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "6D"
+                  "Value": "8D"
                 }
               }
             }
