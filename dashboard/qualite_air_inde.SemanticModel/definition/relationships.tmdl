@@ -1,0 +1,48 @@
+relationship 'Mesures vers Villes'
+	fromColumn: Mesures.Ville
+	toColumn: Villes.Ville
+
+relationship 'Mesures vers Calendrier'
+	fromColumn: Mesures.Date
+	toColumn: Calendrier.Date
+
+relationship 'Mesures vers Polluants'
+	fromColumn: Mesures.'Code polluant'
+	toColumn: Polluants.Code
+
+relationship 'Décomposition vers Villes'
+	fromColumn: Décomposition.Ville
+	toColumn: Villes.Ville
+
+relationship 'Décomposition vers Calendrier'
+	fromColumn: Décomposition.Date
+	toColumn: Calendrier.Date
+
+relationship 'Pics anormaux vers Villes'
+	fromColumn: 'Pics anormaux'.Ville
+	toColumn: Villes.Ville
+
+relationship 'Pics anormaux vers Calendrier'
+	fromColumn: 'Pics anormaux'.Date
+	toColumn: Calendrier.Date
+
+
+relationship 'Prévisions vers Villes'
+	fromColumn: Prévisions.Ville
+	toColumn: Villes.Ville
+
+relationship 'Prévisions vers Calendrier'
+	fromColumn: Prévisions.Date
+	toColumn: Calendrier.Date
+
+relationship 'Prévisions vers Échéances'
+	fromColumn: Prévisions.Horizon
+	toColumn: Échéances.Horizon
+
+relationship 'Scores vers Villes'
+	fromColumn: Scores.Ville
+	toColumn: Villes.Ville
+
+relationship 'Scores vers Échéances'
+	fromColumn: Scores.Horizon
+	toColumn: Échéances.Horizon

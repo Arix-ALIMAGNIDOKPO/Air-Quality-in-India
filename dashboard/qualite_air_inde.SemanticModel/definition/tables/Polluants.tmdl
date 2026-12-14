@@ -1,0 +1,78 @@
+/// Les 12 polluants et l'indice de qualité de l'air (AQI), avec leur unité et les seuils des normes nationales indiennes de qualité de l'air (NAAQS 2009). Seuil vide : pas de norme comparable à une moyenne journalière ou annuelle.
+table Polluants
+
+	/// Seuil journalier du polluant sélectionné, tracé comme repère sur les courbes.
+	measure 'Seuil journalier' = SELECTEDVALUE(Polluants[Seuil 24 h])
+		formatString: #,##0
+
+	/// Unité du polluant sélectionné.
+	measure Unité = SELECTEDVALUE(Polluants[Unité de mesure])
+
+	/// Code du polluant tel qu'il figure dans les mesures.
+	column Code
+		dataType: string
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: code
+
+	/// Nom affiché du polluant.
+	column Polluant
+		dataType: string
+		summarizeBy: none
+		sourceColumn: polluant
+		sortByColumn: Ordre
+
+	/// Unité de mesure : µg/m³, mg/m³ pour le CO, sans unité pour l'AQI.
+	column 'Unité de mesure'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: unite
+
+	/// Valeur moyenne sur 24 heures à ne pas dépasser. Pour l'AQI : au-delà de 200, la qualité de l'air est jugée mauvaise.
+	column 'Seuil 24 h'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: seuil_journalier
+
+	/// Valeur moyenne annuelle à ne pas dépasser.
+	column 'Seuil annuel'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: seuil_annuel
+
+	column Ordre
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: ordre
+
+	partition Polluants = m
+		mode: import
+		source =
+				let
+				    // Seuils des normes nationales indiennes de qualité de l'air (CPCB, 2009)
+				    Source = #table(
+				        type table [code = text, polluant = text, unite = text, seuil_journalier = nullable number, seuil_annuel = nullable number, ordre = Int64.Type],
+				        {
+				            {"PM2.5", "PM2.5 (particules fines)", "µg/m³", 60, 40, 1},
+				            {"PM10", "PM10 (particules)", "µg/m³", 100, 60, 2},
+				            {"AQI", "Indice de qualité de l'air (AQI)", "", 200, null, 3},
+				            {"NO2", "NO2 (dioxyde d'azote)", "µg/m³", 80, 40, 4},
+				            {"SO2", "SO2 (dioxyde de soufre)", "µg/m³", 80, 50, 5},
+				            {"O3", "O3 (ozone)", "µg/m³", null, null, 6},
+				            {"CO", "CO (monoxyde de carbone)", "mg/m³", null, null, 7},
+				            {"NH3", "NH3 (ammoniac)", "µg/m³", 400, 100, 8},
+				            {"NO", "NO (monoxyde d'azote)", "µg/m³", null, null, 9},
+				            {"NOx", "NOx (oxydes d'azote)", "µg/m³", null, null, 10},
+				            {"Benzene", "Benzène", "µg/m³", null, 5, 11},
+				            {"Toluene", "Toluène", "µg/m³", null, null, 12},
+				            {"Xylene", "Xylène", "µg/m³", null, null, 13}
+				        }
+				    )
+				in
+				    Source
+

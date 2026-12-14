@@ -1,0 +1,45 @@
+/// Un jour par ligne, du 1er janvier 2015 au 1er juillet 2020 (période couverte par les mesures).
+table Calendrier
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Année
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Année
+
+	column 'Numéro du mois'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Numéro du mois
+
+	/// Mois abrégé (janv., févr., …), trié dans l'ordre du calendrier.
+	column Mois
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Mois
+		sortByColumn: 'Numéro du mois'
+
+	partition Calendrier = m
+		mode: import
+		source =
+				let
+				    Début = #date(2015, 1, 1),
+				    Fin = #date(2020, 7, 1),
+				    Jours = List.Dates(Début, Duration.Days(Fin - Début) + 1, #duration(1, 0, 0, 0)),
+				    #"Table des jours" = Table.FromList(Jours, Splitter.SplitByNothing(), type table [Date = date]),
+				    #"Année ajoutée" = Table.AddColumn(#"Table des jours", "Année", each Date.Year([Date]), Int64.Type),
+				    #"Numéro du mois ajouté" = Table.AddColumn(#"Année ajoutée", "Numéro du mois", each Date.Month([Date]), Int64.Type),
+				    NomsDesMois = {"janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."},
+				    #"Mois ajouté" = Table.AddColumn(#"Numéro du mois ajouté", "Mois", each NomsDesMois{[Numéro du mois] - 1}, type text)
+				in
+				    #"Mois ajouté"
+

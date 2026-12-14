@@ -1,0 +1,29 @@
+/// Échéances de prévision, de 1 à 7 jours : combien de jours avant le jour prévu la prévision a été faite.
+table Échéances
+
+	/// Nombre de jours entre le jour où la prévision est faite et le jour prévu.
+	column Horizon
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: horizon
+
+	/// Échéance en clair, par exemple « 3 jours ».
+	column Échéance
+		dataType: string
+		summarizeBy: none
+		sourceColumn: echeance
+		sortByColumn: Horizon
+
+	partition Échéances = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromList({1..7}, Splitter.SplitByNothing(), {"horizon"}),
+				    #"Type entier" = Table.TransformColumnTypes(Source, {{"horizon", Int64.Type}}),
+				    #"Libellé ajouté" = Table.AddColumn(#"Type entier", "echeance", each Text.From([horizon]) & (if [horizon] = 1 then " jour" else " jours"), type text)
+				in
+				    #"Libellé ajouté"
+

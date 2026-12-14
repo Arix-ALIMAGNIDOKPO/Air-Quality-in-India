@@ -1,0 +1,132 @@
+/// Prévisions du PM2.5 à Delhi et à Chennai pour chaque jour de 2019, faites de 1 à 7 jours à l'avance. Deux méthodes : le modèle ARIMA retenu par l'équipe (« arima ») et la référence qui reprend la dernière mesure connue (« persistance »). Une ligne = une ville, une méthode, un jour prévu, une échéance.
+table Prévisions
+
+	/// PM2.5 prévu par le modèle ARIMA pour le jour et l'échéance choisis, en µg/m³.
+	measure 'PM2.5 prévu' = CALCULATE(AVERAGE('Prévisions'[Prévision]), 'Prévisions'[Modèle] = "arima")
+		formatString: #,##0
+
+	/// Fourchette à 95 % de la prévision ARIMA, en texte, pour l'info-bulle de la courbe.
+	measure 'Fourchette à 95 %' = ```
+			VAR Bas = CALCULATE(AVERAGE('Prévisions'[Borne basse]), 'Prévisions'[Modèle] = "arima")
+			VAR Haut = CALCULATE(AVERAGE('Prévisions'[Borne haute]), 'Prévisions'[Modèle] = "arima")
+			RETURN
+			    IF(NOT ISBLANK(Bas), FORMAT(Bas, "0") & " à " & FORMAT(Haut, "0") & " µg/m³")
+			```
+
+	/// Seuil national journalier du PM2.5 (60 µg/m³ en moyenne sur 24 heures).
+	measure 'Seuil journalier PM2.5' = LOOKUPVALUE(Polluants[Seuil 24 h], Polluants[Code], "PM2.5")
+		formatString: #,##0
+
+	/// Nombre de jours prévus où le PM2.5 mesuré a dépassé le seuil journalier.
+	measure 'Jours de dépassement' = ```
+			VAR Seuil = [Seuil journalier PM2.5]
+			RETURN
+			    CALCULATE(COUNTROWS('Prévisions'), 'Prévisions'[Modèle] = "arima", 'Prévisions'[Observé] > Seuil) + 0
+			```
+		formatString: #,##0
+
+	/// Nombre de jours de dépassement que la prévision ARIMA avait annoncés (prévision au-dessus du seuil).
+	measure 'Dépassements annoncés' = ```
+			VAR Seuil = [Seuil journalier PM2.5]
+			RETURN
+			    CALCULATE(COUNTROWS('Prévisions'), 'Prévisions'[Modèle] = "arima", 'Prévisions'[Observé] > Seuil, 'Prévisions'[Prévision] > Seuil) + 0
+			```
+		formatString: #,##0
+
+	/// Part des jours de dépassement que la prévision avait annoncés.
+	measure 'Part des dépassements annoncés' = DIVIDE([Dépassements annoncés], [Jours de dépassement])
+		formatString: 0%
+
+	/// Nombre de jours où la prévision annonçait un dépassement qui n'a pas eu lieu.
+	measure 'Fausses alertes' = ```
+			VAR Seuil = [Seuil journalier PM2.5]
+			RETURN
+			    CALCULATE(COUNTROWS('Prévisions'), 'Prévisions'[Modèle] = "arima", 'Prévisions'[Prévision] > Seuil, 'Prévisions'[Observé] <= Seuil, NOT ISBLANK('Prévisions'[Observé])) + 0
+			```
+		formatString: #,##0
+
+	/// Phrase de contexte sous la part des dépassements annoncés.
+	measure 'Contexte dépassements annoncés' = [Dépassements annoncés] & " jours sur " & [Jours de dépassement] & " au-dessus de " & [Seuil journalier PM2.5] & " µg/m³ en 2019, pour " & [Fausses alertes] & " fausses alertes"
+
+	/// Titre dynamique de la courbe de prévision : ville et échéance choisies.
+	measure 'Titre de la prévision' = ```
+			VAR NomVille = SELECTEDVALUE(Villes[Ville])
+			VAR Ech = SELECTEDVALUE('Échéances'[Échéance])
+			RETURN
+			    IF(
+			        ISBLANK(NomVille) || ISBLANK(Ech),
+			        "PM2.5 mesuré et prévu : choisissez une ville et une échéance",
+			        "PM2.5 à " & NomVille & " en 2019 : mesure du jour et prévision faite " & Ech & " avant, en µg/m³"
+			    )
+			```
+
+	column Ville
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: ville
+
+	/// Méthode de prévision : « arima » (modèle retenu) ou « persistance » (dernière mesure connue reprise telle quelle).
+	column Modèle
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: modele
+
+	/// Jour prévu.
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: date_cible
+
+	/// Nombre de jours entre le jour où la prévision est faite et le jour prévu (1 à 7).
+	column Horizon
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: horizon
+
+	/// PM2.5 prévu en µg/m³.
+	column Prévision
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: prevision
+
+	/// Borne basse de l'intervalle de prévision à 95 % (ARIMA seulement).
+	column 'Borne basse'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: borne_inf
+
+	/// Borne haute de l'intervalle de prévision à 95 % (ARIMA seulement).
+	column 'Borne haute'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: borne_sup
+
+	/// PM2.5 réellement mesuré le jour prévu ; vide si la mesure manque ou est exclue.
+	column Observé = LOOKUPVALUE(Mesures[Valeur], Mesures[Ville], 'Prévisions'[Ville], Mesures[Date], 'Prévisions'[Date], Mesures[Code polluant], "PM2.5")
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+
+	partition Prévisions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Dossier des données" & "previsions.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // Seuls le modèle retenu et la référence « dernière mesure connue » sont conservés
+				    #"Méthodes conservées" = Table.SelectRows(#"En-têtes promus", each List.Contains({"arima", "persistance"}, [modele])),
+				    #"Colonnes utiles" = Table.SelectColumns(#"Méthodes conservées", {"ville", "modele", "date_cible", "horizon", "prevision", "borne_inf", "borne_sup"}),
+				    #"Vides remplacés" = Table.TransformColumns(#"Colonnes utiles", {}, each if _ = "" then null else _),
+				    #"Types appliqués" = Table.TransformColumnTypes(#"Vides remplacés", {{"ville", type text}, {"modele", type text}, {"date_cible", type date}, {"horizon", Int64.Type}, {"prevision", type number}, {"borne_inf", type number}, {"borne_sup", type number}}, "en-US")
+				in
+				    #"Types appliqués"
+

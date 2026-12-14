@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "qualite_air_inde"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5d3b8f2e-4a61-4c9e-9b7a-2e8c1f0a6d41"
+  }
+}

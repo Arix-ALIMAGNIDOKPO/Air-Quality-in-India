@@ -1,0 +1,61 @@
+/// Erreur des prévisions du PM2.5 sur 2019, par ville, méthode et échéance, telle que calculée dans le notebook de prévision. Une ligne = une ville, une méthode, une échéance.
+table Scores
+
+	/// Écart moyen, en µg/m³, entre la prévision ARIMA et la mesure, pour l'échéance choisie.
+	measure 'Erreur moyenne du modèle' = CALCULATE(AVERAGE(Scores[Erreur absolue moyenne]), Scores[Modèle] = "arima")
+		formatString: #,##0.0
+
+	/// Écart moyen, en µg/m³, quand on reprend simplement la dernière mesure connue (persistance).
+	measure 'Erreur moyenne de la persistance' = CALCULATE(AVERAGE(Scores[Erreur absolue moyenne]), Scores[Modèle] = "persistance")
+		formatString: #,##0.0
+
+	/// Part de l'erreur évitée par le modèle par rapport à la reprise de la dernière mesure connue.
+	measure 'Réduction de l''erreur' = 1 - DIVIDE([Erreur moyenne du modèle], [Erreur moyenne de la persistance])
+		formatString: 0%
+
+	/// Phrase de contexte sous l'erreur moyenne du modèle.
+	measure 'Contexte erreur du modèle' = "µg/m³ d'écart moyen à " & SELECTEDVALUE('Échéances'[Échéance]) & ", contre " & FORMAT([Erreur moyenne de la persistance], "0.0") & " en reprenant la dernière mesure connue"
+
+	/// Phrase de contexte sous la réduction de l'erreur.
+	measure 'Contexte réduction de l''erreur' = IF([Réduction de l'erreur] >= 0, "d'erreur en moins", "d'erreur en plus") & " que la simple reprise de la dernière mesure connue"
+
+	column Ville
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: ville
+
+	/// Méthode de prévision : « arima » ou « persistance ».
+	column Modèle
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: modele
+
+	/// Échéance en jours (1 à 7).
+	column Horizon
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: horizon
+
+	/// Erreur absolue moyenne (MAE) en µg/m³.
+	column 'Erreur absolue moyenne'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: mae
+
+	partition Scores = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Dossier des données" & "scores.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Méthodes conservées" = Table.SelectRows(#"En-têtes promus", each List.Contains({"arima", "persistance"}, [modele])),
+				    #"Colonnes utiles" = Table.SelectColumns(#"Méthodes conservées", {"ville", "modele", "horizon", "mae"}),
+				    #"Types appliqués" = Table.TransformColumnTypes(#"Colonnes utiles", {{"ville", type text}, {"modele", type text}, {"horizon", Int64.Type}, {"mae", type number}}, "en-US")
+				in
+				    #"Types appliqués"
+

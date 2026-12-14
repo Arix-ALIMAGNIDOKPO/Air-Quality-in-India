@@ -1,0 +1,21 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+	annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Villes
+ref table Polluants
+ref table Calendrier
+ref table Mesures
+ref table Décomposition
+ref table 'Pics anormaux'
+ref table Échéances
+ref table Prévisions
+ref table Scores
+

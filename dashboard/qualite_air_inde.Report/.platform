@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "qualite_air_inde"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8c2a6e14-3b7f-4d0e-a5c9-71f4e2b8d903"
+  }
+}
