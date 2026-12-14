@@ -1,12 +1,12 @@
-"""Validation à origine glissante des modèles de prévision (tâches F2 et F3).
+"""Validation à origine glissante des modèles de prévision (tâches F2, F3 et F4).
 
 Principe : on se place à une date d'origine t. Le modèle ne reçoit que la série
 jusqu'à t (incluse), il prévoit t+1 à t+7, et on compare ensuite aux valeurs observées.
 On recommence en avançant l'origine d'un jour. La fenêtre d'apprentissage commence
 toujours au début de la série et s'allonge à chaque origine.
 
-Un modèle renvoie soit une série de prévisions (naïfs : bornes vides), soit un tableau
-avec les colonnes prevision, borne_inf et borne_sup (ARIMA).
+Un modèle renvoie soit une série de prévisions (naïfs, Holt-Winters : bornes vides), soit un
+tableau avec les colonnes prevision, borne_inf et borne_sup (ARIMA).
 
 Auto-test sur des séries inventées, depuis la racine du dépôt :
     py -m src.prevision.validation
@@ -15,15 +15,15 @@ Auto-test sur des séries inventées, depuis la racine du dépôt :
 import numpy as np
 import pandas as pd
 
-from .arima import modeles_par_ville
+from . import arima, holtwinters
 from .naifs import HORIZON, naif_saisonnier, persistance
 from .scores import COLONNES_SCORES, calculer_scores
 
 # Les modèles comparés : un nom (colonne `modele` des tables) et la fonction qui prévoit.
 # Un modèle peut aussi être un dictionnaire {ville: modèle}, quand il dépend de la ville
-# (ARIMA : un ordre par ville, voir arima.py).
+# (ARIMA : un ordre par ville ; Holt-Winters : des paramètres estimés pour chaque ville).
 NAIFS = {"persistance": persistance, "naif_saisonnier": naif_saisonnier}
-MODELES = {**NAIFS, "arima": modeles_par_ville()}
+MODELES = {**NAIFS, "arima": arima.modeles_par_ville(), "holt_winters": holtwinters.modeles_par_ville()}
 
 # Colonnes exactes des tables exportées (contrat de l'équipe pour previsions.csv).
 COLONNES_PREVISIONS = ["ville", "modele", "date_origine", "date_cible", "horizon",
