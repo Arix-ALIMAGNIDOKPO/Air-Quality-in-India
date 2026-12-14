@@ -1,0 +1,27 @@
+ville,latitude,longitude,etat,region,cotiere,type,taille
+Ahmedabad,23.02,72.57,Gujarat,Ouest,non,industrielle,grande
+Aizawl,23.73,92.72,Mizoram,Nord-Est,non,tertiaire,petite
+Amaravati,16.51,80.52,Andhra Pradesh,Sud,non,tertiaire,petite
+Amritsar,31.63,74.87,Punjab,Nord,non,industrielle,moyenne
+Bengaluru,12.97,77.59,Karnataka,Sud,non,tertiaire,grande
+Bhopal,23.26,77.41,Madhya Pradesh,Centre,non,industrielle,moyenne
+Brajrajnagar,21.82,83.92,Odisha,Est,non,industrielle,petite
+Chandigarh,30.73,76.78,Chandigarh,Nord,non,tertiaire,moyenne
+Chennai,13.08,80.27,Tamil Nadu,Sud,oui,industrielle,grande
+Coimbatore,11.02,76.96,Tamil Nadu,Sud,non,industrielle,moyenne
+Delhi,28.61,77.21,Delhi,Nord,non,industrielle,grande
+Ernakulam,9.98,76.30,Kerala,Sud,oui,industrielle,moyenne
+Gurugram,28.46,77.03,Haryana,Nord,non,industrielle,petite
+Guwahati,26.14,91.74,Assam,Nord-Est,non,tertiaire,petite
+Hyderabad,17.39,78.49,Telangana,Sud,non,tertiaire,grande
+Jaipur,26.91,75.79,Rajasthan,Nord,non,industrielle,moyenne
+Jorapokhar,23.71,86.41,Jharkhand,Est,non,industrielle,moyenne
+Kochi,9.93,76.27,Kerala,Sud,oui,industrielle,moyenne
+Kolkata,22.57,88.36,Bengale-Occidental,Est,non,industrielle,grande
+Lucknow,26.85,80.95,Uttar Pradesh,Centre,non,tertiaire,moyenne
+Mumbai,19.08,72.88,Maharashtra,Ouest,oui,industrielle,grande
+Patna,25.59,85.14,Bihar,Est,non,tertiaire,moyenne
+Shillong,25.58,91.89,Meghalaya,Nord-Est,non,tertiaire,petite
+Talcher,20.95,85.23,Odisha,Est,non,industrielle,petite
+Thiruvananthapuram,8.52,76.94,Kerala,Sud,oui,tertiaire,moyenne
+Visakhapatnam,17.69,83.22,Andhra Pradesh,Sud,oui,industrielle,moyenne
