@@ -1,0 +1,316 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[french]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=bleu,urlcolor=bleu]{hyperref}
+
+\definecolor{bleu}{HTML}{1F3864}
+\graphicspath{{../../figures/prevision/}}
+\captionsetup{font=small,labelfont=bf,labelsep=colon}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\thefigure}{5.\arabic{figure}}
+\renewcommand{\thetable}{5.\arabic{table}}
+\setcounter{section}{4}
+
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}
+
+\newcommand{\ugm}{\,µg/m\textsuperscript{3}}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries\color{bleu} Suivi et prévision de la qualité de l'air\\[2pt] dans les grandes villes indiennes}\\[8pt]
+  {\large Section 5}\\[4pt]
+  {\color{bleu}\rule{\linewidth}{0.8pt}}
+\end{center}
+
+\section{Prévision du PM2.5 à court terme}
+
+Cette section répond à la troisième question du projet : peut-on prévoir la concentration journalière de PM2.5 de 1 à 7 jours à l'avance, et un modèle de séries temporelles fait-il mieux qu'une règle simple comme « demain sera comme aujourd'hui » ? Les calculs sont dans le notebook \texttt{04\_prevision.ipynb} et les fonctions dans le dossier \texttt{src/prevision} ; les prévisions et les scores sont exportés dans \texttt{previsions.csv} et \texttt{scores.csv}.
+
+\subsection{Question et protocole}
+
+Nous travaillons sur les deux villes de la section 4, Delhi et Chennai, avec les mêmes séries journalières : les valeurs exclues ou imputées au prétraitement sont traitées comme manquantes (tableau~\ref{tab:donnees}).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Ville & Période & Jours & Jours vides & dont en 2019 & Médiane \\
+\midrule
+Delhi   & 01/01/2015 -- 01/07/2020 & 2\,009 & 18 & 0  & 94,4\ugm \\
+Chennai & 23/03/2015 -- 30/06/2020 & 1\,927 & 76 & 21 & 45,9\ugm \\
+\bottomrule
+\end{tabular}
+\caption{Séries journalières de PM2.5 utilisées pour la prévision. La médiane est calculée sur les jours mesurés (valeurs exclues et imputées retirées).}
+\label{tab:donnees}
+\end{table}
+
+\subsubsection*{Validation à origine glissante}
+
+On se place à une date d'\emph{origine} $t$. Le modèle ne reçoit que la série jusqu'à $t$ inclus, jamais les jours suivants, et prévoit les jours $t+1$ à $t+7$ (horizons J+1 à J+7). On compare ensuite ces prévisions aux valeurs observées, puis on avance l'origine d'un jour. L'historique commence toujours au début de la série et s'allonge à chaque origine. Pour que chaque jour de 2019 soit prévu à tous les horizons, il faut 371 origines, du 25 décembre 2018 au 30 décembre 2019.
+
+L'année 2019 est le test principal. L'année 2020, marquée par le confinement du 25 mars et par la rupture de niveau relevée en section 4, est étudiée à part (section~5.4), comme le conseille la section 7.
+
+\subsubsection*{Mesures d'erreur}
+
+Pour chaque ville, modèle et horizon, nous calculons :
+\begin{itemize}
+  \item la \textbf{MAE}, erreur absolue moyenne $\frac{1}{n}\sum |\hat x - x|$, en \ugm{} ;
+  \item la \textbf{RMSE}, racine de l'erreur quadratique moyenne, qui pénalise davantage les grosses erreurs ;
+  \item la \textbf{MAPE}, erreur absolue moyenne en pourcentage de la valeur observée. Les observations inférieures ou égales à 1\ugm{} en sont retirées, car la division n'y a plus de sens ; il n'y en a aucune en 2019.
+\end{itemize}
+Les modèles sont comparés sur les mêmes couples (origine, horizon) : un couple n'est retenu que si la valeur cible est mesurée et que tous les modèles ont une prévision. Le nombre de jours évalués est $n = 365$ à Delhi et $n = 323$ à Chennai, où 21 jours de 2019 ont été exclus au prétraitement.
+
+Les calculs ont été faits avec Python 3.15, pandas 3.1 et statsmodels 0.15, alors que le fichier \texttt{requirements.txt} du projet fixe d'autres versions (Python 3.10 à 3.13, pandas 2.2.3, statsmodels 0.14.4). Avec ces dernières, les dernières décimales peuvent différer.
+
+\subsection{Modèles comparés}
+
+\subsubsection*{Deux références naïves}
+
+La \textbf{persistance} prévoit pour tous les horizons la dernière valeur mesurée : $\hat x_{t+h} = x_t$. Le \textbf{naïf saisonnier} prévoit chaque jour par la valeur du même jour de la semaine précédente : $\hat x_{t+h} = x_{t+h-7}$ pour $h \le 7$. À J+7, les deux règles donnent la même prévision. Un modèle plus compliqué n'a d'intérêt que s'il fait mieux qu'elles.
+
+\subsubsection*{ARIMA(1, 1, 2) sur le logarithme}
+
+Comme en section 4, nous modélisons le logarithme $y_t = \log x_t$, car la variance du PM2.5 augmente avec son niveau. Le modèle ARIMA$(1, 1, 2)$ décrit la variation d'un jour à l'autre $\Delta y_t = y_t - y_{t-1}$ :
+\[
+  \Delta y_t = \phi\, \Delta y_{t-1} + \varepsilon_t + \theta_1 \varepsilon_{t-1} + \theta_2 \varepsilon_{t-2} .
+\]
+La prévision en \ugm{} est l'exponentielle de la prévision du logarithme : c'est donc une \emph{médiane} (une chance sur deux que l'observation soit au-dessus), pas une moyenne. L'intervalle de prévision à 95\,\% est lui aussi l'exponentielle de l'intervalle obtenu sur le logarithme. Pour limiter le temps de calcul, les coefficients sont réestimés une fois par semaine, le lundi, avec les seules données jusqu'à ce lundi ; les autres jours, le filtre de Kalman met à jour le modèle avec les nouvelles observations sans réestimer les coefficients.
+
+\subsubsection*{Lien avec la section 4}
+
+La section 4 propose de modéliser le \emph{résidu} de la décomposition MSTL, sans différenciation ($d = 0$). Nous ne pouvons pas suivre cette voie : la décomposition est calculée avec des fenêtres centrées, qui utilisent des jours postérieurs à l'origine, ce qu'interdit la validation à origine glissante. Nous modélisons donc directement le logarithme, avec $d = 1$, qui suit les variations lentes du niveau. Ce choix va contre le conseil de la section 4, qui ne trouve pas de racine unitaire : il reste une hypothèse de travail, testée plus bas.
+
+\subsubsection*{Choix de l'ordre avec le passé seulement}
+
+L'ordre est choisi sur les données jusqu'au 25 décembre 2018, première origine de 2019 : aucune donnée de la période de test n'y sert. Nous comparons l'ordre retenu à ses voisins par l'AIC et le BIC (plus ils sont petits, meilleur est le compromis entre ajustement et nombre de coefficients ; le BIC pénalise davantage les coefficients en trop), et vérifions les résidus par le test de Ljung-Box (tableau~\ref{tab:ordres}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llcccccc}
+\toprule
+Ville & Modèle & AIC & BIC & \multicolumn{3}{c}{Ljung-Box ($p$-valeur)} \\
+\cmidrule(lr){5-7}
+ & & & & 7 j & 14 j & 28 j \\
+\midrule
+Delhi   & ARIMA(2, 1, 2) & \textbf{354,9} & 381,3 & 0,322 & 0,649 & 0,138 \\
+        & ARIMA(1, 1, 3) & 356,5 & 382,9 & 0,182 & 0,508 & 0,113 \\
+        & SARIMA(1, 1, 2)(1, 0, 0)$_7$ & 356,9 & 383,3 & 0,097 & 0,359 & 0,112 \\
+        & ARIMA(1, 1, 2) & 358,1 & \textbf{379,2} & 0,049 & 0,241 & 0,074 \\
+        & ARIMA(1, 1, 1) & 375,7 & 391,5 & 0,001 & 0,010 & 0,005 \\
+\midrule
+Chennai & SARIMA(1, 1, 2)(1, 0, 0)$_7$ & \textbf{601,4} & 627,5 & 0,919 & 0,859 & 0,722 \\
+        & ARIMA(1, 1, 2) & 603,8 & \textbf{624,7} & 0,450 & 0,584 & 0,510 \\
+        & ARIMA(1, 1, 1) & 610,4 & 626,1 & 0,060 & 0,176 & 0,150 \\
+\bottomrule
+\end{tabular}
+\caption{Critères des modèles candidats, sur le logarithme jusqu'au 25 décembre 2018 (extrait ; en gras, le meilleur de chaque critère).}
+\label{tab:ordres}
+\end{table}
+
+Nous retenons un ordre plus compliqué seulement si l'AIC et le BIC s'accordent pour le préférer. Cette règle donne ARIMA(1, 1, 2) dans les deux villes : à Delhi, l'AIC préfère ARIMA(2, 1, 2), mais le BIC préfère ARIMA(1, 1, 2) ; à Chennai, la version avec saison hebdomadaire a le meilleur AIC, mais un BIC plus élevé. La section 4 donnait ARIMA(1, 1, 1) pour Delhi avec $d = 1$ ; l'écart vient probablement de la série utilisée, ici le logarithme non désaisonnalisé et arrêté fin 2018. À Delhi, ARIMA(1, 1, 1) laisse d'ailleurs une dépendance nette dans les résidus. Pour ARIMA(1, 1, 2), la $p$-valeur de Ljung-Box à 7 jours vaut 0,049, juste sous 0,05, alors qu'elle dépasse 0,05 à 14 et 28 jours (0,241 et 0,074) : il reste une légère dépendance à 7 jours.
+
+\textbf{Deux choix ont été faits après avoir vu les scores de 2019 : la règle AIC+BIC et l'essai sans différenciation.} La règle « AIC et BIC d'accord » a été adoptée après une première validation avec ARIMA(2, 1, 2) à Delhi. Elle ne change presque rien : en 2019, les MAE des deux ordres à Delhi diffèrent d'au plus 0,11\ugm{} selon l'horizon. De même, l'essai sans différenciation du tableau~\ref{tab:d0} est un contrôle de robustesse du choix $d = 1$, pas un choix de modèle. Il porte sur ARIMA(1, 0, 1) et ARIMA(1, 0, 0) appliqués au logarithme avec une constante, et non au résidu de la section 4.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Ville & Horizon & Persistance & ARIMA(1, 1, 2) & ARIMA(1, 0, 1) & ARIMA(1, 0, 0) \\
+\midrule
+Delhi ($n = 365$)   & J+1 & 28,0 & 27,9 & 27,8 & \textbf{27,5} \\
+                    & J+2 & 39,1 & 37,1 & \textbf{36,9} & \textbf{36,9} \\
+                    & J+4 & 49,0 & \textbf{42,8} & 44,7 & 44,7 \\
+                    & J+7 & 53,1 & \textbf{43,9} & 46,0 & 46,9 \\
+\midrule
+Chennai ($n = 344$) & J+1 & 13,3 & \textbf{12,2} & 12,5 & 12,8 \\
+                    & J+2 & 16,3 & \textbf{13,9} & 14,3 & 14,9 \\
+                    & J+4 & 18,8 & \textbf{15,1} & 16,2 & 17,1 \\
+                    & J+7 & 21,0 & \textbf{15,6} & 17,0 & 18,3 \\
+\bottomrule
+\end{tabular}
+\caption{Essai sans différenciation : MAE en 2019 (\ugm). Le naïf saisonnier n'étant pas dans cette comparaison, Chennai compte 344 jours communs au lieu de 323.}
+\label{tab:d0}
+\end{table}
+
+À Delhi, les modèles sans différenciation sont un peu meilleurs à J+1 et J+2 (de 0,1 à 0,4\ugm), mais nettement moins bons à J+4 et J+7 (de 1,9 à 3,0\ugm). À Chennai, ARIMA(1, 1, 2) est le meilleur aux quatre horizons. Le choix $d = 1$ résiste donc à ce contrôle, surtout aux horizons longs, sans être prouvé.
+
+\subsubsection*{Holt-Winters quotidien}
+
+La section 4 appliquait Holt-Winters aux moyennes mensuelles, avec une saison de 12 mois ; nous l'appliquons ici aux valeurs journalières du logarithme, avec une saison de 7 jours et une tendance amortie (facteur $\phi$), pour prévoir à quelques jours. Comme l'ARIMA, il est réestimé chaque lundi et ne comble les jours vides qu'avec le passé ; il ne fournit pas d'intervalle. Estimés le 24 décembre 2018, ses paramètres valent $\alpha = 0{,}759$ et $\phi = 0{,}800$ à Delhi, $\alpha = 0{,}515$ et $\phi = 0{,}909$ à Chennai, avec $\beta = \gamma = 0$ dans les deux villes. $\gamma = 0$ ne signifie pas que la saison est faible, mais qu'elle n'est plus mise à jour après son estimation : elle reste fixe. Mesurée à part, cette saison fixe est petite : de $-3{,}1\,\%$ (dimanche) à $+3{,}0\,\%$ (vendredi) autour du jour moyen à Delhi, de $-3{,}6\,\%$ (lundi) à $+3{,}7\,\%$ (vendredi) à Chennai. Holt-Winters se comporte donc surtout comme un lissage du niveau.
+
+\subsection{Résultats sur 2019}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{Delhi ($n = 365$)} & \multicolumn{3}{c}{Chennai ($n = 323$)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Modèle & J+1 & J+4 & J+7 & J+1 & J+4 & J+7 \\
+\midrule
+Persistance      & 27,95 & 48,98 & 53,15 & 13,49 & 19,20 & 21,27 \\
+Naïf saisonnier  & 53,15 & 53,15 & 53,15 & 21,27 & 21,27 & 21,27 \\
+ARIMA(1, 1, 2)   & \textbf{27,91} & \textbf{42,83} & \textbf{43,93} & \textbf{12,34} & \textbf{15,04} & \textbf{15,38} \\
+Holt-Winters     & 28,09 & 47,94 & 50,82 & 13,07 & 17,56 & 18,73 \\
+\bottomrule
+\end{tabular}
+\caption{MAE des prévisions de 2019 (\ugm), lues dans \texttt{scores.csv}.}
+\label{tab:mae}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{Delhi} & \multicolumn{3}{c}{Chennai} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Modèle & J+1 & J+4 & J+7 & J+1 & J+4 & J+7 \\
+\midrule
+Naïf saisonnier & +90,1 & +8,5  & 0,0   & +57,7 & +10,8 & 0,0 \\
+ARIMA(1, 1, 2)  & $-$0,2 & $-$12,6 & $-$17,3 & $-$8,5 & $-$21,6 & $-$27,7 \\
+Holt-Winters    & +0,5  & $-$2,1 & $-$4,4 & $-$3,1 & $-$8,5 & $-$11,9 \\
+\bottomrule
+\end{tabular}
+\caption{Écart de la MAE à celle de la persistance en 2019, en \% (négatif : meilleur que la persistance).}
+\label{tab:ecarts}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{a_mae_par_horizon.png}
+\caption{MAE par horizon des quatre modèles en 2019.}
+\label{fig:mae}
+\end{figure}
+
+L'ARIMA(1, 1, 2) a la plus petite MAE dans les deux villes et à tous les horizons (tableaux~\ref{tab:mae} et~\ref{tab:ecarts}, figure~\ref{fig:mae}). Son avance sur la persistance grandit avec l'horizon. À Delhi, il fait jeu égal avec elle à J+1 (27,91 contre 27,95\ugm), puis l'écart atteint $-12{,}6\,\%$ à J+4 et $-17{,}3\,\%$ à J+7. À Chennai, il fait mieux dès J+1 ($-8{,}5\,\%$) et jusqu'à $-27{,}7\,\%$ à J+7. Holt-Winters est entre les deux : un peu moins bon que la persistance à J+1 à Delhi, meilleur ensuite. La MAE de l'ARIMA se stabilise après J+4, vers 44\ugm{} à Delhi et 15\ugm{} à Chennai, alors que celle de la persistance continue de croître.
+
+Le naïf saisonnier est le moins bon modèle de J+1 à J+5 ; à J+6 et J+7, il est à égalité avec la persistance (écart de 0,2\ugm{} au plus). Une hypothèse est que l'effet du jour de la semaine, de l'ordre de $\pm 3$ à $4\,\%$ d'après Holt-Winters, est trop petit devant les variations d'un jour à l'autre pour qu'il soit utile de recopier la semaine précédente.
+
+\subsection{Le confinement de 2020}
+
+Nous comparons les modèles sur quatre fenêtres de dates cibles : l'année 2019 ; « 2019 même période », du 25 mars à la fin de la série un an plus tôt ; « 2020 avant », du 1\textsuperscript{er} janvier au 24 mars 2020 ; « 2020 confinement », du 25 mars 2020 à la fin de la série (1\textsuperscript{er} juillet à Delhi, 30 juin à Chennai). Chaque fenêtre est évaluée séparément, les origines pouvant se trouver dans la fenêtre précédente. Le tableau~\ref{tab:fenetres} donne le nombre de jours évalués et de jours exclus, et la figure~\ref{fig:fenetres} l'écart à la persistance.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llcccccccc}
+\toprule
+ & & & & \multicolumn{3}{c}{ARIMA (\%)} & \multicolumn{3}{c}{Holt-Winters (\%)} \\
+\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Ville & Fenêtre & $n$ & Exclus & J+1 & J+4 & J+7 & J+1 & J+4 & J+7 \\
+\midrule
+Delhi   & 2019              & 365 & 0  & $-$0,2 & $-$12,6 & $-$17,3 & +0,5 & $-$2,1 & $-$4,4 \\
+        & 2019 même période & 99  & 0  & $-$4,5 & $-$18,5 & $-$19,3 & +0,3 & $-$2,8 & $-$5,1 \\
+        & 2020 avant        & 84  & 0  & $-$8,0 & $-$19,3 & $-$18,2 & +4,6 & $-$3,2 & $-$7,1 \\
+        & 2020 confinement  & 99  & 0  & $-$5,8 & $-$15,2 & $-$15,3 & $-$1,8 & $-$5,3 & $-$3,2 \\
+\midrule
+Chennai & 2019              & 323 & 21 & $-$8,5 & $-$21,6 & $-$27,7 & $-$3,1 & $-$8,5 & $-$11,9 \\
+        & 2019 même période & 94  & 3  & $-$4,5 & $-$13,2 & $-$8,6  & +1,1 & $-$4,3 & $-$4,7 \\
+        & 2020 avant        & 70  & 11 & +2,3   & $-$17,2 & $-$30,8 & +7,6 & $-$5,7 & $-$6,0 \\
+        & 2020 confinement  & 81  & 8  & $-$6,7 & \textbf{+12,7} & \textbf{+13,5} & $-$14,6 & $-$10,7 & $-$10,7 \\
+\bottomrule
+\end{tabular}
+\caption{Jours évalués, jours exclus au prétraitement et écart de la MAE à la persistance (\%) par fenêtre.}
+\label{tab:fenetres}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{c_ecart_persistance_par_fenetre.png}
+\caption{Écart de la MAE de l'ARIMA et de Holt-Winters à la persistance, par fenêtre et par horizon.}
+\label{fig:fenetres}
+\end{figure}
+
+Nous décrivons ce que montrent ces chiffres, \textbf{ce sont des observations et non des causes} :
+\begin{itemize}
+  \item les erreurs en \ugm{} sont bien plus faibles pendant le confinement : la MAE de la persistance à J+1 vaut 11,8\ugm{} à Delhi, contre 19,3 un an plus tôt et 29,1 en début d'année ; mais l'erreur relative baisse peu (MAPE de la persistance à J+1 : 26,1\,\% contre 28,2\,\% et 28,6\,\%), et elle augmente même à Chennai (30,0\,\% contre 17,0\,\% un an plus tôt) ;
+  \item à Delhi, l'ARIMA reste le meilleur modèle dans les quatre fenêtres, avec un gain sur la persistance du même ordre pendant le confinement qu'à la même période de 2019 ;
+  \item à Chennai, pendant le confinement, l'ARIMA fait moins bien que la persistance à J+4 et J+7, alors que Holt-Winters fait mieux qu'elle aux trois horizons ; c'est la seule fenêtre où cela arrive.
+\end{itemize}
+Une hypothèse serait que la rupture de niveau de 2020 (section 4) gêne davantage l'ARIMA que Holt-Winters ; la météo, absente des données (section 7), pourrait aussi jouer. Nous ne l'avons pas vérifié. Les fenêtres de 2020 sont petites (70 à 99 jours évalués) et aucun test de significativité n'a été fait.
+
+\subsection{Les intervalles de prévision à 95\,\%}
+
+La \emph{couverture} d'un intervalle est la part des observations qui tombent dedans ; pour un intervalle à 95\,\% bien réglé, elle doit être proche de 95\,\%. En 2019, l'ARIMA est évalué seul, sur tous les jours mesurés (365 à Delhi, 344 à Chennai). Sa couverture va de 87,4 à 91,8\,\% à Delhi et de 89,2 à 91,0\,\% à Chennai selon l'horizon : les intervalles sont un peu trop étroits.
+
+Nous avons essayé de les élargir. En logarithme, l'intervalle est symétrique autour de la prévision, avec une demi-largeur $d$ ; nous la multiplions par un facteur $k$ propre à chaque ville et horizon. $k$ est le quantile à 95\,\% de $|\log(x/\hat x)|/d$, calculé \emph{uniquement} sur une fenêtre de calibration, les jours du 1\textsuperscript{er} janvier au 25 décembre 2018, tous connus à la première origine de 2019. Aucune donnée de 2019 ou 2020 ne sert à fixer $k$ (tableau~\ref{tab:couverture}, figure~\ref{fig:couverture}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{2}{c}{J+1} & \multicolumn{2}{c}{J+4} & \multicolumn{2}{c}{J+7} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Ville & Fenêtre & avant & après & avant & après & avant & après \\
+\midrule
+Delhi   & $k$                & \multicolumn{2}{c}{1,013} & \multicolumn{2}{c}{1,004} & \multicolumn{2}{c}{0,962} \\
+        & 2019 (365 j)             & 91,8 & 92,3 & 87,9 & 88,2 & 88,8 & 87,4 \\
+        & 2020 avant (84 j)        & 94,0 & 94,0 & 94,0 & 94,0 & 95,2 & 94,0 \\
+        & 2020 confinement (99 j)  & 94,9 & 94,9 & 93,9 & 93,9 & 92,9 & 91,9 \\
+\midrule
+Chennai & $k$                & \multicolumn{2}{c}{1,062} & \multicolumn{2}{c}{1,122} & \multicolumn{2}{c}{1,052} \\
+        & 2019 (344 j)             & 91,0 & 92,7 & 90,1 & 91,9 & 89,2 & 91,0 \\
+        & 2020 avant (73 j)        & 98,6 & 98,6 & 98,6 & 98,6 & 97,3 & 98,6 \\
+        & 2020 confinement (90 j)  & 92,2 & 93,3 & 92,2 & 94,4 & 81,1 & 85,6 \\
+\bottomrule
+\end{tabular}
+\caption{Facteur $k$ calibré sur 2018 et couverture (\%) des intervalles de l'ARIMA, avant et après élargissement.}
+\label{tab:couverture}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{d_couverture_intervalles.png}
+\caption{Couverture des intervalles à 95\,\% par horizon, avant (trait plein) et après élargissement (pointillés).}
+\label{fig:couverture}
+\end{figure}
+
+Le résultat est négatif. Sur la calibration, la couverture vaut 95\,\% après élargissement, mais par construction. Hors échantillon, l'élargissement ne rétablit pas 95\,\%. À Delhi, les intervalles de 2018 étaient déjà presque justes (94,4 à 96,1\,\%), donc $k$ est proche de 1, et même un peu inférieur à 1 de J+5 à J+7 : la couverture de 2019 reste entre 85,8 et 92,3\,\% après élargissement. Le manque de couverture de 2019 n'apparaissait pas en 2018. À Chennai, $k$ vaut de 1,05 à 1,13 : la couverture de 2019 gagne 1 à 3 points sans atteindre 95\,\%, et pendant le confinement elle reste nettement en dessous à J+6 et J+7 (90,0 et 85,6\,\%). Nous gardons donc les bornes d'origine de l'ARIMA dans \texttt{previsions.csv}, en les signalant comme un peu trop étroites.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{b_exemple_arima_delhi_novembre_2019.png}
+\caption{Prévisions de l'ARIMA à J+1 et J+7 et intervalle à 95\,\% à Delhi en novembre 2019. Novembre est le mois où l'erreur de l'ARIMA est la plus forte à Delhi ; 6 jours sur 30 y sont hors de l'intervalle, à chaque horizon. Il n'est pas représentatif de l'année, dont la couverture va de 87 à 92\,\% selon l'horizon.}
+\label{fig:novembre}
+\end{figure}
+
+La figure~\ref{fig:novembre} montre le cas le plus difficile : à J+1, la prévision suit l'observation avec un jour de retard lors des pics ; à J+7, elle reste proche d'un niveau moyen et l'intervalle s'élargit.
+
+\subsection{Réponse et limites}
+
+\bigskip
+\noindent\fcolorbox{bleu}{bleu!5}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+\textbf{Réponse : oui, dès J+2, et de plus en plus nettement avec l'horizon ; à J+1, le gain est nul à Delhi et de 8,5\,\% à Chennai.} Le modèle retenu est un \textbf{ARIMA(1, 1, 2) sur le logarithme}, réestimé chaque lundi. En 2019, c'est le meilleur des quatre modèles dans les deux villes et à tous les horizons (MAE en \ugm, contre la persistance) :
+\begin{itemize}
+  \item à \textbf{Delhi} : 27,91 contre 27,95 à J+1, 42,83 contre 48,98 à J+4, 43,93 contre 53,15 à J+7 ;
+  \item à \textbf{Chennai} : 12,34 contre 13,49 à J+1, 15,04 contre 19,20 à J+4, 15,38 contre 21,27 à J+7.
+\end{itemize}
+À un jour, « demain comme aujourd'hui » est presque aussi bon à Delhi ; à une semaine, l'ARIMA réduit l'erreur de 17\,\% à Delhi et de 28\,\% à Chennai.}}
+\bigskip
+
+Ces conclusions ont plusieurs limites :
+\begin{itemize}
+  \item \textbf{les intervalles sont trop étroits} : leur couverture en 2019 est de 87 à 92\,\% au lieu de 95\,\%, et l'élargissement calibré sur 2018 ne corrige pas ce défaut ;
+  \item \textbf{les fenêtres de 2020 sont petites} (70 à 99 jours évalués) : les écarts observés pendant le confinement sont des observations, sans test de significativité ni explication causale ;
+  \item \textbf{des jours sont exclus à Chennai} (21 en 2019, 11 et 8 dans les fenêtres de 2020) par la règle « PM2.5 supérieur au PM10 », ce qui réduit $n$ et a pu retirer de vrais pics (section 7) ;
+  \item \textbf{la non-stationnarité n'est pas prouvée} : le choix $d = 1$ s'oppose au conseil de la section 4 ; l'essai $d = 0$ le soutient, mais sur un modèle différent de celui de la section 4 ;
+  \item \textbf{deux choix ont été faits après avoir vu 2019} : la règle « AIC et BIC d'accord » et l'essai $d = 0$, sans effet notable sur les scores ;
+  \item \textbf{aucune variable météorologique} n'est utilisée, alors que le vent et la pluie pèsent sur le PM2.5 d'un jour à l'autre (section 7) ;
+  \item \textbf{les versions des bibliothèques} diffèrent de celles de \texttt{requirements.txt}.
+\end{itemize}
+
+\end{document}
