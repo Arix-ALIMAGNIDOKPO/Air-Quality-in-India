@@ -21,6 +21,7 @@ Le projet part des mesures journalières publiées par le Central Pollution Cont
 | `figures/` | figures enregistrées par les notebooks |
 | `dashboard/` | dashboard Power BI au format projet (PBIP) |
 | `rapport/` | rapport final du projet (PDF) |
+| `soutenance/` | slides de la soutenance (PDF) |
 | `docs/` | contrat des tables partagées |
 
 ## Installation
@@ -36,7 +37,15 @@ pip install -r requirements.txt
 
 ## Reproduire les tables
 
-Les notebooks s’exécutent dans cet ordre, depuis le dossier `notebooks/` :
+Pour tout exécuter d’un coup, lancer depuis la racine du dépôt, une fois les dépendances installées :
+
+```bash
+python run_all.py
+```
+
+Le script exécute les cinq notebooks dans l’ordre et vérifie que chacun a bien réécrit ses tables dans `data/processed/`. Il s’arrête à la première erreur. Les notebooks eux-mêmes ne sont pas modifiés.
+
+Les notebooks peuvent aussi s’exécuter un par un, dans cet ordre, depuis le dossier `notebooks/` :
 
 | Notebook | Produit |
 |---|---|
