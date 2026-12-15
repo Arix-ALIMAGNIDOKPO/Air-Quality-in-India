@@ -1,0 +1,131 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/powerbi-desktop-samples/main/Report%20Theme%20JSON%20Schema/reportThemeSchema-2.153.json",
+  "name": "QualiteAir-9ee26dcc.json",
+  "dataColors": [
+    "#C2615F",
+    "#4A7DB5",
+    "#1C5E47",
+    "#A8A29E",
+    "#6E8196",
+    "#B7791F",
+    "#5B4B8A",
+    "#78716C"
+  ],
+  "good": "#1C5E47",
+  "neutral": "#B7791F",
+  "bad": "#C2615F",
+  "maximum": "#1C5E47",
+  "center": "#B7791F",
+  "minimum": "#E7F0EC",
+  "null": "#A8A29E",
+  "background": "#FFFFFF",
+  "foreground": "#1C1917",
+  "tableAccent": "#1C5E47",
+  "textClasses": {
+    "callout": {
+      "fontSize": 32,
+      "fontFace": "Nunito, 'Segoe UI', sans-serif",
+      "color": "#1C1917"
+    },
+    "title": {
+      "fontSize": 14,
+      "fontFace": "Nunito, 'Segoe UI', sans-serif",
+      "color": "#1C1917"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "Nunito, 'Segoe UI', sans-serif",
+      "color": "#1C1917"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Nunito, 'Segoe UI', sans-serif",
+      "color": "#57534E"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E7E5E4"
+              }
+            },
+            "radius": 8
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "padding": [
+          {
+            "top": 12,
+            "bottom": 12,
+            "left": 16,
+            "right": 16
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F5F5F4"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F5F5F4"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "textbox": {
+      "*": {
+        "padding": [
+          {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          }
+        ],
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ]
+      }
+    },
+    "cardVisual": {
+      "*": {
+        "cardCalloutArea": [
+          {
+            "paddingUniform": 0
+          }
+        ]
+      }
+    }
+  }
+}

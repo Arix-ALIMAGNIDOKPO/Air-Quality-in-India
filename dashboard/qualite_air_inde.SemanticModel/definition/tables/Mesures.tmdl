@@ -1,0 +1,160 @@
+/// Concentration moyenne journalière par ville et par polluant (une ligne = une ville, un jour, un polluant). Seules les valeurs fiables sont chargées : les jours sans mesure et les valeurs jugées fausses lors du prétraitement sont écartés.
+table Mesures
+	lineageTag: a4f69a51-d471-4806-8294-488e22774dc2
+
+	/// Concentration moyenne sur les jours et les villes sélectionnés, dans l'unité du polluant.
+	measure 'Concentration moyenne' = AVERAGE(Mesures[Valeur])
+		formatString: #,##0.0
+		lineageTag: 38895653-6ccc-4d87-a155-447627f58d9e
+
+	/// Nombre de jours avec une mesure fiable.
+	measure 'Jours mesurés' = COUNTROWS(Mesures)
+		formatString: #,##0
+		lineageTag: 03c7eeaf-3f3f-46b1-ab39-a44004ad3777
+
+	/// Nombre de jours où la moyenne journalière dépasse le seuil national du polluant sélectionné. Vide si le polluant n'a pas de seuil journalier ou s'il n'y a aucune mesure.
+	measure 'Jours au-dessus du seuil' =
+			VAR Seuil = SELECTEDVALUE(Polluants[Seuil 24 h])
+			RETURN
+			    IF(
+			        NOT ISBLANK(Seuil) && NOT ISEMPTY(Mesures),
+			        COUNTROWS(FILTER(Mesures, Mesures[Valeur] > Seuil)) + 0
+			    )
+		formatString: #,##0
+		lineageTag: c6013377-df7e-42c3-88c7-80d90d375081
+
+	/// Part des jours mesurés où la moyenne journalière dépasse le seuil national du polluant sélectionné.
+	measure 'Part des jours au-dessus du seuil' = DIVIDE([Jours au-dessus du seuil], [Jours mesurés])
+		formatString: 0%
+		lineageTag: 7389ce33-a3a8-4f90-b68f-eb5762bc7f08
+
+	/// Phrase de contexte sous la part des jours au-dessus du seuil.
+	measure 'Contexte jours au-dessus du seuil' =
+			VAR Seuil = SELECTEDVALUE(Polluants[Seuil 24 h])
+			RETURN
+			    IF(
+			        ISBLANK(Seuil),
+			        "pas de seuil journalier national pour ce polluant",
+			        FORMAT([Jours au-dessus du seuil], "#,##0", "fr-FR") & " jours sur " & FORMAT([Jours mesurés], "#,##0", "fr-FR") & " (seuil : " & Seuil & " " & [Unité] & " sur 24 h)"
+			    )
+		lineageTag: 3cf2a257-c4bd-40de-8cea-9413b1ee5995
+
+	/// Phrase de contexte sous la concentration moyenne : unité et comparaison à la norme annuelle.
+	measure 'Contexte niveau moyen' =
+			VAR UniteMesure = IF([Unité] = "", "indice sans unité", [Unité])
+			VAR Norme = SELECTEDVALUE(Polluants[Seuil annuel])
+			RETURN
+			    IF(
+			        ISBLANK(Norme),
+			        UniteMesure & ", pas de norme annuelle pour ce polluant",
+			        UniteMesure & ", soit " & FORMAT(DIVIDE([Concentration moyenne], Norme), "0.0", "fr-FR") & " fois la norme annuelle (" & Norme & ")"
+			    )
+		lineageTag: 350712cc-cc7c-498d-8f1d-c07ee0b2b793
+
+	/// Mois de l'année où la concentration moyenne est la plus élevée sur la période sélectionnée.
+	measure 'Mois le plus pollué' =
+			VAR ParMois = ADDCOLUMNS(VALUES(Calendrier[Numéro du mois]), "@Niveau", [Concentration moyenne])
+			VAR Mesures_Mois = FILTER(ParMois, NOT ISBLANK([@Niveau]))
+			VAR Numero = MAXX(TOPN(1, Mesures_Mois, [@Niveau], DESC), Calendrier[Numéro du mois])
+			VAR Nom = FORMAT(DATE(2020, Numero, 1), "mmmm", "fr-FR")
+			RETURN
+			    IF(NOT ISBLANK(Numero), UPPER(LEFT(Nom, 1)) & MID(Nom, 2, 20))
+		lineageTag: 7bf79a5e-fddd-4b08-a872-33e9ffe5af8a
+
+	/// Phrase de contexte sous le mois le plus pollué : écart avec le mois le moins pollué.
+	measure 'Contexte mois le plus pollué' =
+			VAR ParMois = ADDCOLUMNS(VALUES(Calendrier[Numéro du mois]), "@Niveau", [Concentration moyenne])
+			VAR Mesures_Mois = FILTER(ParMois, NOT ISBLANK([@Niveau]))
+			VAR Haut = MAXX(Mesures_Mois, [@Niveau])
+			VAR Bas = MINX(Mesures_Mois, [@Niveau])
+			VAR NumeroBas = MAXX(TOPN(1, Mesures_Mois, [@Niveau], ASC), Calendrier[Numéro du mois])
+			VAR NomBas = FORMAT(DATE(2020, NumeroBas, 1), "mmmm", "fr-FR")
+			RETURN
+			    IF(
+			        COUNTROWS(Mesures_Mois) >= 2,
+			        FORMAT(DIVIDE(Haut, Bas), "0.0", "fr-FR") & " fois le niveau de " & NomBas & ", le mois le moins pollué"
+			    )
+		lineageTag: 103d3299-b9f8-4a76-8206-39c266f22c7c
+
+	/// Titre dynamique de la courbe journalière : polluant, ville et unité sélectionnés.
+	measure 'Titre de la courbe' =
+			VAR NomVille = SELECTEDVALUE(Villes[Ville])
+			VAR NomPolluant = SELECTEDVALUE(Polluants[Polluant])
+			RETURN
+			    IF(
+			        ISBLANK(NomVille) || ISBLANK(NomPolluant),
+			        "Choisissez une ville et un polluant",
+			        NomPolluant & " à " & NomVille & ", moyenne journalière" & IF([Unité] <> "", " en " & [Unité])
+			    )
+		lineageTag: 38302d91-2ee9-4788-9dad-60c1568efcbf
+
+	/// Concentration moyenne en PM2.5, quel que soit le polluant sélectionné.
+	measure 'PM2.5 journalier' = CALCULATE([Concentration moyenne], Polluants[Code] = "PM2.5")
+		formatString: #,##0
+		lineageTag: c9e8fed4-247b-4bbc-aee3-453a4fecde50
+
+	/// Nombre de jours mesurés où la moyenne journalière reste sous le seuil national du polluant sélectionné.
+	measure 'Jours sous le seuil' =
+			VAR Seuil = SELECTEDVALUE(Polluants[Seuil 24 h])
+			RETURN
+			    IF(NOT ISBLANK(Seuil) && NOT ISEMPTY(Mesures), COUNTROWS(FILTER(Mesures, Mesures[Valeur] <= Seuil)) + 0)
+		formatString: #,##0
+
+	/// Nombre de jours mesurés où la moyenne journalière dépasse le seuil, sans atteindre le double.
+	measure 'Jours jusqu''à 2 fois le seuil' =
+			VAR Seuil = SELECTEDVALUE(Polluants[Seuil 24 h])
+			RETURN
+			    IF(NOT ISBLANK(Seuil) && NOT ISEMPTY(Mesures), COUNTROWS(FILTER(Mesures, Mesures[Valeur] > Seuil && Mesures[Valeur] <= 2 * Seuil)) + 0)
+		formatString: #,##0
+
+	/// Nombre de jours mesurés où la moyenne journalière dépasse le double du seuil.
+	measure 'Jours à plus de 2 fois le seuil' =
+			VAR Seuil = SELECTEDVALUE(Polluants[Seuil 24 h])
+			RETURN
+			    IF(NOT ISBLANK(Seuil) && NOT ISEMPTY(Mesures), COUNTROWS(FILTER(Mesures, Mesures[Valeur] > 2 * Seuil)) + 0)
+		formatString: #,##0
+
+	column Ville
+		dataType: string
+		isHidden
+		lineageTag: 96370dce-320a-4bb2-97d5-2bfb4b93ac66
+		summarizeBy: none
+		sourceColumn: ville
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 26fa2736-122c-4062-9089-26831a8c589f
+		summarizeBy: none
+		sourceColumn: date
+
+	column 'Code polluant'
+		dataType: string
+		isHidden
+		lineageTag: 43a608d2-6a67-445a-b44e-c08e05837f82
+		summarizeBy: none
+		sourceColumn: polluant
+
+	/// Concentration moyenne du jour, dans l'unité du polluant (AQI plafonné à 500).
+	column Valeur
+		dataType: decimal
+		isHidden
+		lineageTag: 4c038be4-ed33-4c16-b4d0-7988e897c93f
+		summarizeBy: none
+		sourceColumn: valeur
+
+	partition Mesures = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Dossier des données" & "mesures.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Colonnes utiles" = Table.SelectColumns(#"En-têtes promus", {"ville", "date", "polluant", "valeur", "exclue"}),
+				    // Seules les valeurs présentes et jugées fiables par le prétraitement sont conservées
+				    #"Valeurs fiables conservées" = Table.SelectRows(#"Colonnes utiles", each [valeur] <> "" and [exclue] = "False"),
+				    #"Types appliqués" = Table.TransformColumnTypes(#"Valeurs fiables conservées", {{"ville", type text}, {"date", type date}, {"polluant", type text}, {"valeur", Currency.Type}}, "en-US"),
+				    #"Indicateur retiré" = Table.RemoveColumns(#"Types appliqués", {"exclue"})
+				in
+				    #"Indicateur retiré"
+

@@ -1,0 +1,4 @@
+/// Chemin complet du dossier data/processed du dépôt, terminé par une barre oblique inverse. À adapter sur chaque ordinateur (Transformer les données > Modifier les paramètres).
+expression 'Dossier des données' = "C:\Users\OXFAMMONS\Documents\GitHub\Air-Quality-in-India\data\processed\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: f58e95ae-b59d-4739-8e96-03be0d4b9104
+

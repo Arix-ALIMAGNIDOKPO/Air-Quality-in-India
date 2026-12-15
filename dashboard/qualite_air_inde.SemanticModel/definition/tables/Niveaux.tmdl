@@ -1,0 +1,40 @@
+/// Trois niveaux de pollution d'un jour par rapport au seuil national journalier du polluant : sous le seuil, jusqu'à 2 fois le seuil, plus de 2 fois le seuil.
+table Niveaux
+
+	/// Nombre de jours mesurés dans chaque niveau, pour le polluant, la ville et la période choisis.
+	measure 'Jours par niveau' = ```
+			SWITCH(
+			    SELECTEDVALUE(Niveaux[Ordre]),
+			    1, [Jours sous le seuil],
+			    2, [Jours jusqu'à 2 fois le seuil],
+			    3, [Jours à plus de 2 fois le seuil]
+			)
+			```
+		formatString: #,##0
+
+	/// Niveau de pollution du jour par rapport au seuil journalier.
+	column Niveau
+		dataType: string
+		summarizeBy: none
+		sourceColumn: niveau
+		sortByColumn: Ordre
+
+	column Ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ordre
+
+	partition Niveaux = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [niveau = text, ordre = Int64.Type], {
+				        {"Sous le seuil", 1},
+				        {"Jusqu'à 2 fois le seuil", 2},
+				        {"Plus de 2 fois le seuil", 3}
+				    })
+				in
+				    Source
+

@@ -1,0 +1,139 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 378.025215472642,
+            "y": 50.020240146218384
+          },
+          "nodeIndex": "Décomposition",
+          "nodeLineageTag": "4f8c5293-ff5f-412b-ad93-d6275342ff5c",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 336.43165561378265,
+            "y": 394.1737193446229
+          },
+          "nodeIndex": "Mesures",
+          "nodeLineageTag": "a4f69a51-d471-4806-8294-488e22774dc2",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1195.7287403908383,
+            "y": 389.4764452199521
+          },
+          "nodeIndex": "Prévisions",
+          "nodeLineageTag": "d8537322-1ae2-47dc-84be-7859a0a2474d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1166.529490442224,
+            "y": 743.16098245692626
+          },
+          "nodeIndex": "Scores",
+          "nodeLineageTag": "5bffde8b-188e-4063-be43-6b1e84f6e5e1",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 623.48831176052045,
+            "y": 278.38720788558135
+          },
+          "nodeIndex": "Calendrier",
+          "nodeLineageTag": "849be33e-2c88-4b1f-9fcb-922d8be63911",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1463.7535617471781,
+            "y": 742.29361359510233
+          },
+          "nodeIndex": "Échéances",
+          "nodeLineageTag": "a56830cf-b81d-4d2e-9ef8-d55eddc5f07e",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 910.45749904748811,
+            "y": -50
+          },
+          "nodeIndex": "Pics anormaux",
+          "nodeLineageTag": "ce494b5d-7b47-4dbf-8997-5515f5143fc1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 231.39590246604007
+          },
+          "nodeIndex": "Polluants",
+          "nodeLineageTag": "d555ceae-8ea9-4d74-a68a-b39790c9ef1a",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 908.914358023587,
+            "y": 389.45113848311439
+          },
+          "nodeIndex": "Villes",
+          "nodeLineageTag": "8b243b7b-8a9c-4fbe-bf71-59859a1fd9a7",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Toutes les tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Toutes les tables",
+  "defaultDiagram": "Toutes les tables"
+}

@@ -1,0 +1,109 @@
+/// Jours où le PM2.5 dépasse fortement le niveau habituel des 30 jours précédents (score z robuste supérieur à 3), dans les 5 villes surveillées. Une ligne = une ville, un jour anormal.
+table 'Pics anormaux'
+	lineageTag: ce494b5d-7b47-4dbf-8997-5515f5143fc1
+
+	/// Nombre de jours de pic anormal.
+	measure 'Pics anormaux' = COUNTROWS('Pics anormaux')
+		formatString: #,##0
+		lineageTag: f81e0d3d-18bd-4887-9a40-2d334c7594d2
+
+	/// Part des pics anormaux qui tombent en octobre ou en novembre, saison des brûlis agricoles et de Diwali.
+	measure 'Part des pics en octobre-novembre' = DIVIDE(CALCULATE([Pics anormaux], Calendrier[Numéro du mois] IN {10, 11}), [Pics anormaux])
+		formatString: 0%
+		lineageTag: 7bcf1ce7-f3a0-4e6a-9845-8bcb72913a14
+
+	/// Part des pics anormaux qui coïncident avec un événement connu (brûlis agricoles, Diwali, confinement).
+	measure 'Part des pics liés à un événement' = DIVIDE(CALCULATE([Pics anormaux], 'Pics anormaux'[Cause] <> "Aucun événement connu"), [Pics anormaux])
+		formatString: 0%
+		lineageTag: 7280f1f1-f39e-41e6-a8e7-2000bf682eec
+
+	/// Nombre de villes où des pics anormaux ont été détectés.
+	measure 'Villes avec des pics' = DISTINCTCOUNT('Pics anormaux'[Ville])
+		formatString: #,##0
+		lineageTag: 0e81ca2b-4f35-4897-b47a-7a9f26e281fa
+
+	/// Phrase de contexte sous le nombre de pics anormaux.
+	measure 'Contexte pics anormaux' = "jours de pic dans " & [Villes avec des pics] & " villes surveillées"
+		lineageTag: c5f8b94a-4874-4e30-9ae4-1e200986cbb9
+
+	/// Concentration en PM2.5 le jour du pic, pour marquer les pics sur la courbe.
+	measure 'PM2.5 le jour du pic' = MAX('Pics anormaux'[Valeur])
+		formatString: #,##0
+		lineageTag: c8216af5-590d-4195-806e-4942d69fae82
+
+	/// Événement connu qui couvre le jour du pic, affiché dans l'info-bulle de la courbe.
+	measure 'Événement du jour' = SELECTEDVALUE('Pics anormaux'[Événement])
+		lineageTag: c0f1fead-8b3e-4064-bfd3-1dba226b76b2
+
+	/// Titre dynamique de la courbe des pics : ville sélectionnée.
+	measure 'Titre des pics' =
+			VAR NomVille = SELECTEDVALUE(Villes[Ville])
+			RETURN
+			    IF(ISBLANK(NomVille), "PM2.5 journalier : choisissez une ville", "PM2.5 journalier à " & NomVille & " en µg/m³, pics anormaux en rouge")
+		lineageTag: 31bdf56d-707c-4ad0-8209-98ee618e1a0f
+
+	/// Événement connu qui couvre le jour du pic, ou « Aucun événement connu ».
+	measure 'Événement associé' = IF(NOT ISBLANK([PM2.5 le jour du pic]), COALESCE(SELECTEDVALUE('Pics anormaux'[Événement]), "Aucun événement connu"))
+
+	/// Combien de fois le PM2.5 du jour du pic dépasse le seuil national journalier (60 µg/m³).
+	measure 'Multiple du seuil journalier' = DIVIDE([PM2.5 le jour du pic], LOOKUPVALUE(Polluants[Seuil 24 h], Polluants[Code], "PM2.5"))
+		formatString: 0.0
+
+	column Ville
+		dataType: string
+		isHidden
+		lineageTag: 528e2ff1-a302-4ff4-9c17-038b598f09e8
+		summarizeBy: none
+		sourceColumn: ville
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 4a3f94eb-a2b1-4db5-a529-6990624e7bfa
+		summarizeBy: none
+		sourceColumn: date
+
+	/// PM2.5 du jour en µg/m³.
+	column Valeur
+		dataType: double
+		isHidden
+		lineageTag: 72d9c52e-a229-4322-b3c7-a3c5de05b18e
+		summarizeBy: none
+		sourceColumn: valeur
+
+	/// Événement connu qui couvre le jour du pic (par exemple « Diwali 2016 ») ; vide sinon.
+	column Événement
+		dataType: string
+		lineageTag: 7a7014b4-a3e3-4dac-b7d2-746912d25774
+		summarizeBy: none
+		sourceColumn: evenement
+
+	/// Cause probable du pic : Brûlis agricoles, Diwali, Confinement 2020 ou Aucun événement connu.
+	column Cause
+		dataType: string
+		lineageTag: 14dd7356-a682-4790-9a5c-5601b0203af9
+		summarizeBy: none
+		sourceColumn: cause
+
+	partition 'Pics anormaux' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Dossier des données" & "anomalies.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // Seuls les jours signalés comme anormaux sont conservés
+				    #"Pics conservés" = Table.SelectRows(#"En-têtes promus", each [anomalie] = "True"),
+				    #"Colonnes utiles" = Table.SelectColumns(#"Pics conservés", {"ville", "date", "valeur", "evenement"}),
+				    #"Vides remplacés" = Table.TransformColumns(#"Colonnes utiles", {}, each if _ = "" then null else _),
+				    #"Types appliqués" = Table.TransformColumnTypes(#"Vides remplacés", {{"ville", type text}, {"date", type date}, {"valeur", type number}, {"evenement", type text}}, "en-US"),
+				    // Les événements sont regroupés par grande cause
+				    #"Cause ajoutée" = Table.AddColumn(#"Types appliqués", "cause", each
+				        if [evenement] = null then "Aucun événement connu"
+				        else if Text.StartsWith([evenement], "Diwali") then "Diwali"
+				        else if Text.StartsWith([evenement], "Brûlis") then "Brûlis agricoles"
+				        else if Text.StartsWith([evenement], "Confinement") then "Confinement 2020"
+				        else "Autre événement", type text)
+				in
+				    #"Cause ajoutée"
+

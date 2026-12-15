@@ -1,0 +1,149 @@
+/// Prévisions du PM2.5 à Delhi et à Chennai pour chaque jour de 2019, faites de 1 à 7 jours à l'avance. Deux méthodes : le modèle ARIMA retenu par l'équipe (« arima ») et la référence qui reprend la dernière mesure connue (« persistance »). Une ligne = une ville, une méthode, un jour prévu, une échéance.
+table Prévisions
+	lineageTag: d8537322-1ae2-47dc-84be-7859a0a2474d
+
+	/// PM2.5 prévu par le modèle ARIMA pour le jour et l'échéance choisis, en µg/m³.
+	measure 'PM2.5 prévu' = CALCULATE(AVERAGE('Prévisions'[Prévision]), 'Prévisions'[Modèle] = "arima")
+		formatString: #,##0
+		lineageTag: baf02bfc-cb5a-4cf6-ba8d-cfd9c2d1f4a4
+
+	/// Fourchette à 95 % de la prévision ARIMA, en texte, pour l'info-bulle de la courbe.
+	measure 'Fourchette à 95 %' =
+			VAR Bas = CALCULATE(AVERAGE('Prévisions'[Borne basse]), 'Prévisions'[Modèle] = "arima")
+			VAR Haut = CALCULATE(AVERAGE('Prévisions'[Borne haute]), 'Prévisions'[Modèle] = "arima")
+			RETURN
+			    IF(NOT ISBLANK(Bas), FORMAT(Bas, "0") & " à " & FORMAT(Haut, "0") & " µg/m³")
+		lineageTag: 513158bb-6d13-4646-8170-9336ab28b0dc
+
+	/// Seuil national journalier du PM2.5 (60 µg/m³ en moyenne sur 24 heures).
+	measure 'Seuil journalier PM2.5' = LOOKUPVALUE(Polluants[Seuil 24 h], Polluants[Code], "PM2.5")
+		formatString: #,##0
+		lineageTag: 2ddb2eb9-5c02-4e27-b789-794713f3ab46
+
+	/// Nombre de jours prévus où le PM2.5 mesuré a dépassé le seuil journalier.
+	measure 'Jours de dépassement' =
+			VAR Seuil = [Seuil journalier PM2.5]
+			RETURN
+			    CALCULATE(COUNTROWS('Prévisions'), 'Prévisions'[Modèle] = "arima", 'Prévisions'[Observé] > Seuil) + 0
+		formatString: #,##0
+		lineageTag: 402aa299-7365-41b8-a581-570a697b3057
+
+	/// Nombre de jours de dépassement que la prévision ARIMA avait annoncés (prévision au-dessus du seuil).
+	measure 'Dépassements annoncés' =
+			VAR Seuil = [Seuil journalier PM2.5]
+			RETURN
+			    CALCULATE(COUNTROWS('Prévisions'), 'Prévisions'[Modèle] = "arima", 'Prévisions'[Observé] > Seuil, 'Prévisions'[Prévision] > Seuil) + 0
+		formatString: #,##0
+		lineageTag: 6892c914-d221-45fe-9be2-ff5400efcd29
+
+	/// Part des jours de dépassement que la prévision avait annoncés.
+	measure 'Part des dépassements annoncés' = DIVIDE([Dépassements annoncés], [Jours de dépassement])
+		formatString: 0%
+		lineageTag: 2b286769-1f1a-4cbd-9d03-57ee3ed6835a
+
+	/// Nombre de jours où la prévision annonçait un dépassement qui n'a pas eu lieu.
+	measure 'Fausses alertes' =
+			VAR Seuil = [Seuil journalier PM2.5]
+			RETURN
+			    CALCULATE(COUNTROWS('Prévisions'), 'Prévisions'[Modèle] = "arima", 'Prévisions'[Prévision] > Seuil, 'Prévisions'[Observé] <= Seuil, NOT ISBLANK('Prévisions'[Observé])) + 0
+		formatString: #,##0
+		lineageTag: 6fe479d9-b98c-4d10-a7b3-40060252a047
+
+	/// Phrase de contexte sous la part des dépassements annoncés.
+	measure 'Contexte dépassements annoncés' = [Dépassements annoncés] & " jours sur " & [Jours de dépassement] & " au-dessus de " & [Seuil journalier PM2.5] & " µg/m³ en 2019, pour " & [Fausses alertes] & " fausses alertes"
+		lineageTag: 519e5971-b3e0-48a2-9632-d1e9902504d7
+
+	/// Titre dynamique de la courbe de prévision : ville et échéance choisies.
+	measure 'Titre de la prévision' =
+			VAR NomVille = SELECTEDVALUE(Villes[Ville])
+			VAR Ech = SELECTEDVALUE('Échéances'[Échéance])
+			RETURN
+			    IF(
+			        ISBLANK(NomVille) || ISBLANK(Ech),
+			        "PM2.5 mesuré et prévu : choisissez une ville et une échéance",
+			        "PM2.5 à " & NomVille & " en 2019 : mesure du jour et prévision faite " & Ech & " avant, en µg/m³"
+			    )
+		lineageTag: e1daba74-821f-4ec9-88c5-1d894c4c07ac
+
+	/// PM2.5 réellement mesuré les jours prévus (lignes du modèle ARIMA), en µg/m³.
+	measure 'PM2.5 mesuré' = CALCULATE(AVERAGE('Prévisions'[Observé]), 'Prévisions'[Modèle] = "arima")
+		formatString: #,##0
+
+	column Ville
+		dataType: string
+		isHidden
+		lineageTag: 36a6c80f-0009-4a2c-be00-6eefc188e138
+		summarizeBy: none
+		sourceColumn: ville
+
+	/// Méthode de prévision : « arima » (modèle retenu) ou « persistance » (dernière mesure connue reprise telle quelle).
+	column Modèle
+		dataType: string
+		isHidden
+		lineageTag: 132c0409-24d7-45cf-8246-6c3508fa7801
+		summarizeBy: none
+		sourceColumn: modele
+
+	/// Jour prévu.
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: f2f9eacb-96eb-4f9a-95c3-c1a1367eb6b6
+		summarizeBy: none
+		sourceColumn: date_cible
+
+	/// Nombre de jours entre le jour où la prévision est faite et le jour prévu (1 à 7).
+	column Horizon
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2e8cf442-2526-4777-b766-b5360899943e
+		summarizeBy: none
+		sourceColumn: horizon
+
+	/// PM2.5 prévu en µg/m³.
+	column Prévision
+		dataType: double
+		isHidden
+		lineageTag: 34ae927f-324e-4898-ab58-70c79102781f
+		summarizeBy: none
+		sourceColumn: prevision
+
+	/// Borne basse de l'intervalle de prévision à 95 % (ARIMA seulement).
+	column 'Borne basse'
+		dataType: double
+		isHidden
+		lineageTag: 9b607a86-5d9c-4c68-bb86-3468c7907383
+		summarizeBy: none
+		sourceColumn: borne_inf
+
+	/// Borne haute de l'intervalle de prévision à 95 % (ARIMA seulement).
+	column 'Borne haute'
+		dataType: double
+		isHidden
+		lineageTag: bdb71ffc-4c5c-4521-82fa-0e203a24eb04
+		summarizeBy: none
+		sourceColumn: borne_sup
+
+	/// PM2.5 réellement mesuré le jour prévu ; vide si la mesure manque ou est exclue.
+	column Observé = LOOKUPVALUE(Mesures[Valeur], Mesures[Ville], 'Prévisions'[Ville], Mesures[Date], 'Prévisions'[Date], Mesures[Code polluant], "PM2.5")
+		dataType: decimal
+		isHidden
+		lineageTag: d7645a7d-e550-44e0-9bd4-db6c5e6a5bbd
+		summarizeBy: none
+
+	partition Prévisions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Dossier des données" & "previsions.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // Seuls le modèle retenu et la référence « dernière mesure connue » sont conservés
+				    #"Méthodes conservées" = Table.SelectRows(#"En-têtes promus", each List.Contains({"arima", "persistance"}, [modele])),
+				    #"Colonnes utiles" = Table.SelectColumns(#"Méthodes conservées", {"ville", "modele", "date_cible", "horizon", "prevision", "borne_inf", "borne_sup"}),
+				    #"Vides remplacés" = Table.TransformColumns(#"Colonnes utiles", {}, each if _ = "" then null else _),
+				    #"Types appliqués" = Table.TransformColumnTypes(#"Vides remplacés", {{"ville", type text}, {"modele", type text}, {"date_cible", type date}, {"horizon", Int64.Type}, {"prevision", type number}, {"borne_inf", type number}, {"borne_sup", type number}}, "en-US")
+				in
+				    #"Types appliqués"
+

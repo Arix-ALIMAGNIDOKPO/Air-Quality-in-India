@@ -1,0 +1,238 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "652d660c2e415dc5cce7",
+  "position": {
+    "x": 1096,
+    "y": 904,
+    "z": 1000,
+    "height": 152,
+    "width": 792,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Lecture des profils",
+                    "textStyle": {
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
+                      "fontSize": "15px",
+                      "color": "#1C1917",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Plaine du Gange",
+                    "textStyle": {
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
+                      "fontSize": "13px",
+                      "color": "#C2615F",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": " (Delhi, Gurugram, Kolkata, Lucknow, Patna) : niveaux les plus élevés, avec un pic chaque hiver. Le levier est régional et saisonnier.",
+                    "textStyle": {
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
+                      "fontSize": "13px",
+                      "color": "#1C1917"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Villes minières",
+                    "textStyle": {
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
+                      "fontSize": "13px",
+                      "color": "#4A7DB5",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": " (Brajrajnagar, Talcher) : CO et SO2 élevés, liés à l’extraction du charbon. Le levier est le contrôle des sources industrielles.",
+                    "textStyle": {
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
+                      "fontSize": "13px",
+                      "color": "#1C1917"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Autres villes",
+                    "textStyle": {
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
+                      "fontSize": "13px",
+                      "color": "#1C5E47",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": " : niveaux plus faibles, surtout dans le Sud, où la proximité de la mer aide à disperser les polluants.",
+                    "textStyle": {
+                      "fontFamily": "Nunito, 'Segoe UI', sans-serif",
+                      "fontSize": "13px",
+                      "color": "#1C1917"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E7E5E4'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "16D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "16D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+/// Un jour par ligne, du 1er janvier 2015 au 1er juillet 2020 (période couverte par les mesures).
+table Calendrier
+	lineageTag: 849be33e-2c88-4b1f-9fcb-922d8be63911
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: cb530492-5a33-4901-af9a-2608192f8582
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Année
+		dataType: int64
+		formatString: 0
+		lineageTag: 9858683c-c55a-4e8a-8c14-922a8f1e9538
+		summarizeBy: none
+		sourceColumn: Année
+
+	column 'Numéro du mois'
+		dataType: int64
+		isHidden
+		lineageTag: de7b8401-2d5c-4c4e-a558-5abd0491cabf
+		summarizeBy: none
+		sourceColumn: Numéro du mois
+
+	/// Mois abrégé (janv., févr., …), trié dans l'ordre du calendrier.
+	column Mois
+		dataType: string
+		lineageTag: 5cf846b1-9402-4715-acd0-71cfa3db4972
+		summarizeBy: none
+		sourceColumn: Mois
+		sortByColumn: 'Numéro du mois'
+
+	partition Calendrier = m
+		mode: import
+		source =
+				let
+				    Début = #date(2015, 1, 1),
+				    Fin = #date(2020, 7, 1),
+				    Jours = List.Dates(Début, Duration.Days(Fin - Début) + 1, #duration(1, 0, 0, 0)),
+				    #"Table des jours" = Table.FromList(Jours, Splitter.SplitByNothing(), type table [Date = date]),
+				    #"Année ajoutée" = Table.AddColumn(#"Table des jours", "Année", each Date.Year([Date]), Int64.Type),
+				    #"Numéro du mois ajouté" = Table.AddColumn(#"Année ajoutée", "Numéro du mois", each Date.Month([Date]), Int64.Type),
+				    NomsDesMois = {"janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."},
+				    #"Mois ajouté" = Table.AddColumn(#"Numéro du mois ajouté", "Mois", each NomsDesMois{[Numéro du mois] - 1}, type text)
+				in
+				    #"Mois ajouté"
+

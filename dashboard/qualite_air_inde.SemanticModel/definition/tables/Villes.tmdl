@@ -1,0 +1,115 @@
+/// Les 26 villes suivies, avec leur position et leur profil de pollution. Le profil vient de la comparaison des villes sur l'année 2019 ; les villes sans données suffisantes en 2019 sont « Non analysée ».
+table Villes
+	lineageTag: 8b243b7b-8a9c-4fbe-bf71-59859a1fd9a7
+
+	/// Concentration moyenne en PM2.5 sur l'année 2019, dernière année complète avant le confinement et année de référence des profils.
+	measure 'PM2.5 moyen 2019' = CALCULATE([Concentration moyenne], Polluants[Code] = "PM2.5", Calendrier[Année] = 2019)
+		formatString: #,##0
+		lineageTag: 6a365a2c-8600-494c-851f-5d761d29c7de
+
+	/// Norme nationale indienne de qualité de l'air pour le PM2.5 en moyenne annuelle (40 µg/m³).
+	measure 'Norme annuelle PM2.5' = LOOKUPVALUE(Polluants[Seuil annuel], Polluants[Code], "PM2.5")
+		formatString: #,##0
+		lineageTag: 1c2babc6-3830-4137-8bb6-01e4645e6972
+
+	/// Rapport entre le PM2.5 moyen 2019 de la ville et la norme annuelle : 2 signifie deux fois la norme.
+	measure 'Multiple de la norme' = DIVIDE([PM2.5 moyen 2019], [Norme annuelle PM2.5])
+		formatString: 0.0
+		lineageTag: 699c0e38-ccd0-457b-ae76-afd876ebadb1
+
+	/// Nombre de villes dont le PM2.5 moyen 2019 dépasse la norme annuelle.
+	measure 'Villes au-dessus de la norme' = COUNTROWS(FILTER(VALUES(Villes[Ville]), [PM2.5 moyen 2019] > [Norme annuelle PM2.5])) + 0
+		formatString: #,##0
+		lineageTag: 4188ee87-eb5c-49ea-a360-4ed9335a07cf
+
+	/// Nombre de villes qui ont des mesures de PM2.5 en 2019.
+	measure 'Villes mesurées en 2019' = COUNTROWS(FILTER(VALUES(Villes[Ville]), NOT ISBLANK([PM2.5 moyen 2019])))
+		formatString: #,##0
+		lineageTag: 8274d5da-3da9-4dad-ab78-36ec8f1f9546
+
+	/// Phrase de contexte sous le nombre de villes au-dessus de la norme.
+	measure 'Contexte villes au-dessus de la norme' = "sur " & [Villes mesurées en 2019] & " villes mesurées en 2019 (norme : " & [Norme annuelle PM2.5] & " µg/m³)"
+		lineageTag: 1721f56f-0eda-4330-ac11-d2bf09e67471
+
+	/// PM2.5 moyen 2019 du profil « Plaine du Gange » : moyenne des villes du profil, quel que soit le filtre appliqué.
+	measure 'PM2.5 plaine du Gange' = CALCULATE(AVERAGEX(VALUES(Villes[Ville]), [PM2.5 moyen 2019]), REMOVEFILTERS(Villes), Villes[Profil] = "Plaine du Gange")
+		formatString: #,##0
+		lineageTag: 68bf755d-3259-4b88-bf70-144cd440d9d5
+
+	/// PM2.5 moyen 2019 du profil « Autres villes » : moyenne des villes du profil, quel que soit le filtre appliqué.
+	measure 'PM2.5 autres villes' = CALCULATE(AVERAGEX(VALUES(Villes[Ville]), [PM2.5 moyen 2019]), REMOVEFILTERS(Villes), Villes[Profil] = "Autres villes")
+		formatString: #,##0
+		lineageTag: d43f6956-e5eb-4270-9b83-8a279be26dfe
+
+	/// Combien de fois le PM2.5 de la plaine du Gange dépasse celui des autres villes, en texte (par exemple « 2,3 fois plus »).
+	measure 'Écart plaine du Gange' = FORMAT(DIVIDE([PM2.5 plaine du Gange], [PM2.5 autres villes]), "0.0") & " fois plus"
+		lineageTag: 83963c55-0312-4a05-9e6a-7c59993c13ee
+
+	/// Phrase de contexte sous l'écart entre la plaine du Gange et les autres villes.
+	measure 'Contexte écart plaine du Gange' = "de PM2.5 que les autres villes (" & FORMAT([PM2.5 plaine du Gange], "0") & " contre " & FORMAT([PM2.5 autres villes], "0") & " µg/m³)"
+		lineageTag: 9889f4d4-b642-4717-9a4f-3e5ecff36cac
+
+	/// Nom de la ville.
+	/// Latitude de la ville, sous forme de mesure pour la carte (la ville reste l'emplacement du point).
+	measure 'Latitude de la ville' = AVERAGE(Villes[Latitude])
+		formatString: 0.0000
+
+	/// Longitude de la ville, sous forme de mesure pour la carte.
+	measure 'Longitude de la ville' = AVERAGE(Villes[Longitude])
+		formatString: 0.0000
+
+	column Ville
+		dataType: string
+		isKey
+		lineageTag: ec180e54-0890-4188-9536-c7910df548f0
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: ville
+
+	/// Latitude du centre de la ville.
+	column Latitude
+		dataType: double
+		lineageTag: 1ced7bfc-c0a7-4a1d-884b-88747dd3da7f
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+	/// Longitude du centre de la ville.
+	column Longitude
+		dataType: double
+		lineageTag: ca43506f-ee44-4e71-a698-a1f58dfd2174
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+	/// Profil de pollution : Plaine du Gange (particules fines très élevées), Villes minières (CO et SO2 liés au charbon), Autres villes, ou Non analysée.
+	column Profil
+		dataType: string
+		lineageTag: 3efd024c-9660-46c7-9ffa-d0232c433ea4
+		summarizeBy: none
+		sourceColumn: profil
+		sortByColumn: 'Ordre du profil'
+
+	column 'Ordre du profil'
+		dataType: int64
+		isHidden
+		lineageTag: 93fab20b-4dba-46e6-9e39-3f36ee6dc609
+		summarizeBy: none
+		sourceColumn: ordre_profil
+
+	partition Villes = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(#"Dossier des données" & "villes.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // Les cellules vides du CSV deviennent des valeurs manquantes
+				    #"Vides remplacés" = Table.TransformColumns(#"En-têtes promus", {}, each if _ = "" then null else _),
+				    #"Types appliqués" = Table.TransformColumnTypes(#"Vides remplacés", {{"ville", type text}, {"latitude", type number}, {"longitude", type number}, {"cluster", Int64.Type}}, "en-US"),
+				    // Les numéros de groupe de la comparaison des villes deviennent des profils lisibles
+				    #"Profil ajouté" = Table.AddColumn(#"Types appliqués", "profil", each if [cluster] = 0 then "Plaine du Gange" else if [cluster] = 1 then "Villes minières" else if [cluster] = 2 then "Autres villes" else "Non analysée", type text),
+				    #"Ordre ajouté" = Table.AddColumn(#"Profil ajouté", "ordre_profil", each if [cluster] = null then 4 else [cluster] + 1, Int64.Type),
+				    #"Colonnes conservées" = Table.SelectColumns(#"Ordre ajouté", {"ville", "latitude", "longitude", "profil", "ordre_profil"})
+				in
+				    #"Colonnes conservées"
+
