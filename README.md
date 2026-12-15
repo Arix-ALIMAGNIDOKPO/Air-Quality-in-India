@@ -20,7 +20,7 @@ Le projet part des mesures journalières publiées par le Central Pollution Cont
 | `src/` | fonctions utilisées par les notebooks, rangées par partie |
 | `figures/` | figures enregistrées par les notebooks |
 | `dashboard/` | dashboard Power BI au format projet (PBIP) |
-| `rapport/` | sections du rapport |
+| `rapport/` | rapport final du projet (PDF) |
 | `docs/` | contrat des tables partagées |
 
 ## Installation
